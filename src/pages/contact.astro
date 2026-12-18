@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEnv, getSettings } from '../lib/db';
+import { webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+const env = getEnv(Astro.locals);
+const s: any = await getSettings(env);
+const ref = Astro.url.searchParams.get('ref');
+const err = Astro.url.searchParams.get('error');
+// Server-side validation names the bad fields (?fields=name,phone,message)
+// so the page can show a message under each one, not just one generic line.
+const badFields: string[] = (Astro.url.searchParams.get('fields') || '').split(',').filter(Boolean);
+const fieldLabels: Record<string, string> = { name: 'Your name', phone: 'Phone number', message: 'Your message' };
+---
+<Layout title="Contact">
+<section><div class="wrap"><p class="eyebrow">Contact</p><h1 class="page-title">Get in touch</h1>
+<p class="lead">Islamia Public School Kuro (Reg), Village Kuro, Ghanche, Gilgit-Baltistan, Pakistan.</p>
+<figure class="banner"><picture><source srcset={webpSrcset('/images/classroom.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/classroom-640.jpg" srcset={jpgSrcset('/images/classroom.jpg')} sizes={SIZES.banner} alt="A classroom at Islamia Public School Kuro" width="896" height="717" loading="lazy" decoding="async"></picture><figcaption>A classroom at Islamia Public School Kuro.</figcaption></figure>
+<p><b>Email:</b> <a href={`mailto:${s?.email ?? ''}`}>{s?.email ?? 'Email — to confirm'}</a> — TO CONFIRM<br><b>Phone:</b> {s?.phone ?? 'TO CONFIRM'}<br><b>Facebook:</b> <a href="https://www.facebook.com/ipskghancheGB">Islamia Public School Kuro Ghanche</a> (705 followers, checked 17 Dec 2026)<br><a href="https://maps.app.goo.gl/mgaitbarcbb7eced9">Open the school's Google Maps link →</a></p>
+{ref && <p class="confirm" style="border:2px solid var(--gold);padding:1rem"><b>Enquiry received.</b> Your reference number is <b>{ref}</b>. Please keep it — the school will use it to find your enquiry.</p>}
+{err && <div class="form-errors" role="alert"><p><b>There was a problem:</b> {err}</p>{badFields.length > 0 && <ul>{badFields.map((f: string) => <li>Please fix: {fieldLabels[f] ?? f}</li>)}</ul>}</div>}
+<h2>Parent &amp; visitor enquiry</h2>
+<form method="post" action="/api/contact" id="enquiry-form" novalidate>
+<div class="form-errors" id="form-errors" role="alert" hidden><p><b>Please fix the following before sending:</b></p><ul id="form-errors-list"></ul></div>
+<label for="enq-name">Your name *</label><input id="enq-name" name="name" required autocomplete="name" aria-describedby="err-name" aria-invalid={badFields.includes('name') ? 'true' : undefined}>
+<p class="field-error" id="err-name" hidden={!badFields.includes('name')}>Please enter your name — at least 2 characters.</p>
+<label for="enq-phone">Phone number *</label><input id="enq-phone" name="phone" type="tel" required autocomplete="tel" aria-describedby="err-phone" aria-invalid={badFields.includes('phone') ? 'true' : undefined}>
+<p class="field-error" id="err-phone" hidden={!badFields.includes('phone')}>Please enter a phone number — between 7 and 20 characters.</p>
+<label for="enq-child">Child / student name</label><input id="enq-child" name="child_name" autocomplete="off">
+<label for="enq-grade">Grade level seeking</label><select id="enq-grade" name="grade"><option>General enquiry</option><option>Nursery / K.G.</option><option>Primary level</option><option>Middle level</option></select>
+<label for="enq-message">Your message or question *</label><textarea id="enq-message" name="message" rows="5" required aria-describedby="err-message" aria-invalid={badFields.includes('message') ? 'true' : undefined}></textarea>
+<p class="field-error" id="err-message" hidden={!badFields.includes('message')}>Please write a message — at least 3 characters.</p>
+<button class="btn" type="submit">Send enquiry</button>
+<p class="note">Your enquiry is saved in the school's database and given a reference number. It is not sent by email from this website.</p>
+</form></div></section>
+</Layout>

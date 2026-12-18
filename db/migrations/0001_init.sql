@@ -1,0 +1,20 @@
+-- IPS Kuro — initial D1 schema. All changeable content lives here, not in JSON files.
+CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, school_name TEXT NOT NULL, short_name TEXT, motto TEXT, location TEXT, classes TEXT, language TEXT, facebook_page TEXT, facebook_url TEXT, email TEXT, email_status TEXT, phone TEXT, founding_year TEXT, registration TEXT);
+CREATE TABLE IF NOT EXISTS announcements (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, summary TEXT, date TEXT, category TEXT, published INTEGER DEFAULT 1, created_at TEXT);
+CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, summary TEXT, date TEXT, category TEXT, published INTEGER DEFAULT 1, created_at TEXT);
+CREATE TABLE IF NOT EXISTS achievements (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, summary TEXT, date TEXT, category TEXT, published INTEGER DEFAULT 1, created_at TEXT);
+CREATE TABLE IF NOT EXISTS alumni (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, detail TEXT, story TEXT, photo_key TEXT, published INTEGER DEFAULT 1, created_at TEXT);
+CREATE TABLE IF NOT EXISTS founders (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, role TEXT, story TEXT, photo_key TEXT, published INTEGER DEFAULT 1, created_at TEXT);
+CREATE TABLE IF NOT EXISTS principal (id INTEGER PRIMARY KEY, name TEXT, title TEXT, message TEXT, photo_key TEXT);
+CREATE TABLE IF NOT EXISTS history_meta (id INTEGER PRIMARY KEY, summary TEXT, full_text TEXT);
+CREATE TABLE IF NOT EXISTS history_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, year_label TEXT, text TEXT, published INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS gallery_items (id INTEGER PRIMARY KEY AUTOINCREMENT, file_name TEXT, webp_name TEXT, alt_text TEXT, caption TEXT, published INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS facebook_media (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, title TEXT, duration TEXT, views TEXT, url TEXT);
+CREATE TABLE IF NOT EXISTS enquiries (id INTEGER PRIMARY KEY AUTOINCREMENT, reference_number TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, child_name TEXT, grade TEXT, message TEXT NOT NULL, status TEXT DEFAULT 'new', created_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_announcements_published ON announcements(published);
+CREATE INDEX IF NOT EXISTS idx_events_published ON events(published);
+CREATE INDEX IF NOT EXISTS idx_achievements_published ON achievements(published);
+CREATE INDEX IF NOT EXISTS idx_alumni_published ON alumni(published);
+CREATE INDEX IF NOT EXISTS idx_gallery_published ON gallery_items(published);
+CREATE INDEX IF NOT EXISTS idx_enquiries_created ON enquiries(created_at);
+CREATE INDEX IF NOT EXISTS idx_enquiries_ref ON enquiries(reference_number);

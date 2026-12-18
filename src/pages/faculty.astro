@@ -1,0 +1,53 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEnv, getList, schema } from '../lib/db';
+import { photoSrc, webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+import * as seed from '../lib/seed-data';
+const env = getEnv(Astro.locals);
+const all: any[] = (await getList(env, schema.faculty, seed.FACULTY)).filter((x:any)=>x.published!==0);
+const senior: any[] = all.filter((x:any)=>x.category === 'senior');
+const current: any[] = all.filter((x:any)=>x.category !== 'senior' && x.category !== 'former');
+const former: any[] = all.filter((x:any)=>x.category === 'former');
+const initials = (n: string) => (n || 'IPS').split(/\s+/).filter((w: string) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w: string) => w[0].toUpperCase()).join('') || 'IPS';
+const detailLine = (f: any) => [f.role, f.subject].filter((v:any)=>v && v !== 'TO CONFIRM').join(' · ');
+const metaLine = (f: any) => [f.qualification && f.qualification !== 'TO CONFIRM' ? `Qualified: ${f.qualification}` : '', Number(f.experience_years) > 0 ? `${f.experience_years} years' experience` : ''].filter(Boolean).join(' · ');
+const detailBody = (f: any, formerCard: boolean) => [f.bio, formerCard && f.contribution ? `Contribution: ${f.contribution}` : '', formerCard && f.years_of_service ? `Years of service: ${f.years_of_service}` : ''].filter(Boolean).join(' ');
+---
+<Layout title="Faculty">
+<section><div class="wrap"><p class="eyebrow">Faculty</p><h1 class="page-title">Our teachers</h1>
+<figure class="banner"><picture><source srcset={webpSrcset('/images/classroom.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/classroom-640.jpg" srcset={jpgSrcset('/images/classroom.jpg')} sizes={SIZES.banner} alt="A classroom at Islamia Public School Kuro" width="896" height="717" fetchpriority="high" decoding="async"></picture><figcaption>A classroom at Islamia Public School Kuro.</figcaption></figure>
+<p class="lead">The teachers of Islamia Public School Kuro — senior faculty, current faculty, and the former teachers who contributed to the school. Tap any card to open the full detail.</p>
+<p class="confirm">Faculty details: TO CONFIRM with the school.</p>
+</div></section>
+
+<section class="section-alt" id="senior"><div class="wrap"><p class="eyebrow">Senior Faculty</p><h2>Senior faculty</h2>
+{senior.length === 0 ? <p>No senior faculty listed yet.</p> : <div class="grid g3">
+{senior.map((f:any)=>{ const src = photoSrc(f.photo_key); return (
+<article class="card" tabindex="0" data-detail data-detail-img={src} data-detail-title={f.name} data-detail-meta={detailLine(f)} data-detail-body={detailBody(f, false)}>
+<div class="pad"><div class="person"><div class="portrait">{src ? <img src={src} alt={`Photo of ${f.name}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(f.name)}</span>}</div><div><h3>{f.name}</h3><p><b>{detailLine(f)}</b></p>{metaLine(f) && <p class="small">{metaLine(f)}</p>}</div></div><p>{f.bio ?? ''}</p><p class="small">Tap the card for the full detail →</p></div>
+</article>); })}
+</div>}
+</div></section>
+
+<section id="current"><div class="wrap"><p class="eyebrow">Faculty</p><h2>Faculty</h2>
+{current.length === 0 ? <p>No faculty listed yet.</p> : <div class="grid g3">
+{current.map((f:any)=>{ const src = photoSrc(f.photo_key); return (
+<article class="card" tabindex="0" data-detail data-detail-img={src} data-detail-title={f.name} data-detail-meta={detailLine(f)} data-detail-body={detailBody(f, false)}>
+<div class="pad"><div class="person"><div class="portrait">{src ? <img src={src} alt={`Photo of ${f.name}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(f.name)}</span>}</div><div><h3>{f.name}</h3><p><b>{detailLine(f)}</b></p>{metaLine(f) && <p class="small">{metaLine(f)}</p>}</div></div><p>{f.bio ?? ''}</p><p class="small">Tap the card for the full detail →</p></div>
+</article>); })}
+</div>}
+</div></section>
+
+<section class="section-alt" id="former"><div class="wrap"><p class="eyebrow">Former Faculty</p><h2>Former faculty — they contributed to the school</h2>
+<p class="lead">Teachers who served the school in earlier years and helped build it into what it is today.</p>
+{former.length === 0 ? <p>No former faculty listed yet.</p> : <div class="grid g3">
+{former.map((f:any)=>{ const src = photoSrc(f.photo_key); return (
+<article class="card" tabindex="0" data-detail data-detail-img={src} data-detail-title={f.name} data-detail-meta={detailLine(f)} data-detail-body={detailBody(f, true)}>
+<div class="pad"><div class="person"><div class="portrait">{src ? <img src={src} alt={`Photo of ${f.name}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(f.name)}</span>}</div><div><h3>{f.name}</h3><p><b>{detailLine(f)}</b></p>{metaLine(f) && <p class="small">{metaLine(f)}</p>}</div></div><p>{f.bio ?? ''}</p>
+{f.contribution && <p><b>Contribution:</b> {f.contribution}</p>}
+{f.years_of_service && <p class="small">Years of service: {f.years_of_service}</p>}
+<p class="small">Tap the card for the full detail →</p></div>
+</article>); })}
+</div>}
+</div></section>
+</Layout>

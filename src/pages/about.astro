@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEnv, getList, getPrincipal, getHistory, getSettings, schema } from '../lib/db';
+import { photoSrc, webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+import * as seed from '../lib/seed-data';
+const env = getEnv(Astro.locals);
+const princ: any = await getPrincipal(env);
+const s: any = await getSettings(env);
+const hist: any = await getHistory(env);
+const founders: any[] = (await getList(env, schema.founders, seed.FOUNDERS)).filter((x:any)=>x.published!==0);
+const initials = (n: string) => (n || 'IPS').split(/\s+/).filter((w: string) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w: string) => w[0].toUpperCase()).join('') || 'IPS';
+const princPhoto = photoSrc(princ?.photo_key ?? princ?.photo);
+---
+<Layout title="About IPS">
+<section><div class="wrap"><p class="eyebrow">About IPS</p><h1 class="page-title">Our story</h1>
+<figure class="banner"><picture><source srcset={webpSrcset('/images/classroom.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/classroom-640.jpg" srcset={jpgSrcset('/images/classroom.jpg')} sizes={SIZES.banner} alt="A classroom at Islamia Public School Kuro" width="896" height="717" fetchpriority="high" decoding="async"></picture><figcaption>A classroom at Islamia Public School Kuro.</figcaption></figure>
+<p class="lead">{hist.summary}</p>
+<p class="confirm">Founding year: {s?.founding_year ?? 'TO CONFIRM'}</p>
+<p><a class="btn navy" href="/history">Read the full history blog →</a></p></div></section>
+<section class="section-alt" id="principal"><div class="wrap"><p class="eyebrow">Principal's message</p><h2>From the Principal</h2>
+<div class="person">
+  <div class="portrait">{princPhoto ? <img src={princPhoto} alt={`Photo of ${princ?.name ?? 'the Principal'}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(princ?.name ?? '')}</span>}</div>
+  <div>
+    <blockquote><p>{princ?.message}</p><footer>— {princ?.name} · {princ?.title}</footer></blockquote>
+      </div>
+</div>
+</div></section>
+<section id="vision"><div class="wrap"><p class="eyebrow">Vision &amp; Mission</p><h2>Education for Life</h2>
+<p class="lead">Motto (from the logo): <b>{s?.motto ?? 'EDUCATION FOR LIFE'}</b></p>
+<h3>Vision</h3><p>{s?.vision_text ?? 'TO CONFIRM'}</p>
+<h3>Mission</h3><p>{s?.mission_text ?? 'TO CONFIRM'}</p>
+<p>Values: care for every child, moral and Islamic values, Balti culture, practical computer skills, and open dialogue with parents.</p></div></section>
+<section class="section-alt" id="founders"><div class="wrap"><p class="eyebrow">Founding members</p><h2>Founders</h2><div class="grid g3">
+{founders.map((f:any)=>{ const src = photoSrc(f.photo_key ?? f.photo); return (<article class="card" tabindex="0" data-detail data-detail-img={src} data-detail-title={f.name} data-detail-meta={f.role ?? ''} data-detail-body={f.story ?? ''}><div class="pad"><div class="person"><div class="portrait">{src ? <img src={src} alt={`Photo of ${f.name}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(f.name)}</span>}</div><div><h3>{f.name}</h3><p><b>{f.role}</b></p></div></div><p>{f.story}</p><p class="small">Tap the card for the full detail →</p></div></article>); })}
+</div><p class="confirm">Founders: TO CONFIRM.</p>
+<p>Meet the teachers — <a href="/faculty">see the Faculty page →</a></p></div></section>
+</Layout>

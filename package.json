@@ -1,0 +1,28 @@
+{
+  "name": "ips-kuro-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "dev:cf": "wrangler pages dev dist",
+    "build": "astro build",
+    "preview": "wrangler pages dev dist",
+    "check": "astro check",
+    "db:migrate:local": "wrangler d1 migrations apply ips-kuro-db --local",
+    "db:seed:local": "node db/seed.ts --local",
+    "db:migrate:remote": "wrangler d1 migrations apply ips-kuro-db --remote",
+    "db:seed:remote": "node db/seed.ts --remote",
+    "admin:hash": "node scripts/hash-password.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.12.0",
+    "@astrojs/cloudflare": "^12.5.0",
+    "drizzle-orm": "^0.44.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "wrangler": "^4.30.0",
+    "@types/node": "^22.0.0"
+  }
+}

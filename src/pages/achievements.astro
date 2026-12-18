@@ -1,0 +1,39 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEnv, getList, schema } from '../lib/db';
+import { photoSrc, webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+import * as seed from '../lib/seed-data';
+const env = getEnv(Astro.locals);
+const items: any[] = (await getList(env, schema.achievements, seed.ACHIEVEMENTS)).filter((x:any)=>x.published!==0);
+// Relevant poster for each item: an item's own uploaded photo wins; otherwise
+// pick the campus photo that matches the event — ceremony/prize/result cards
+// use the assembly (crowd/stage) photo, quiz/academic cards use the classroom,
+// computer/IT cards use the computer lab, recognition/teacher cards use the
+// school ground (outdoor ceremony). Never a random photo.
+const posterFor = (cat: any, title?: any) => {
+  const t = String((title || '') + ' ' + (cat || '')).toLowerCase();
+  if (t.includes('computer') || t.includes('lab') || t.includes(' it')) return '/images/computer-lab.webp';
+  if (t.includes('quiz') || t.includes('academic') || t.includes('class')) return '/images/classroom.webp';
+  if (t.includes('recognition') || t.includes('afaq') || t.includes('teacher')) return '/images/ground.webp';
+  return '/images/assembly.webp';
+};
+const itemPhoto = (it: any) => photoSrc(it?.photo_key) || posterFor(it?.category, it?.title);
+// Group by event category — achievements are shown by the event they belong to.
+const groups: Record<string, any[]> = {};
+for (const it of items) { const k = it.category || 'School event'; (groups[k] ??= []).push(it); }
+const groupNames = Object.keys(groups).sort();
+---
+<Layout title="Achievements">
+<section><div class="wrap"><p class="eyebrow">Achievements</p><h1 class="page-title">Achievements</h1>
+<figure class="banner"><picture><source srcset={webpSrcset('/images/assembly.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/assembly-640.jpg" srcset={jpgSrcset('/images/assembly.jpg')} sizes={SIZES.banner} alt="Morning assembly at Islamia Public School Kuro" width="896" height="717" loading="lazy" decoding="async"></picture><figcaption>Morning assembly at Islamia Public School Kuro.</figcaption></figure>
+<p class="lead">What our students have achieved — grouped by event, with a picture and the full detail. Tap any card to open its poster view.</p>
+<p class="confirm">Photos from the Annual Function &amp; Prize Distribution Ceremony, 6 Dec 2026: the school's official Facebook post has 20 photos of the stage, trophies and prize winners. <a href="https://www.facebook.com/ipskghancheGB/posts/pfbid02e1XybeePT5zT7DgKDHhmXeZtqbBNJHSRgGhbvBUfDBCUzbEducmUVHF2FRc11frfl" target="_blank" rel="noopener">See the 20 photos on Facebook →</a></p>
+{groupNames.map((g:string)=>(
+<div><h3>{g}</h3><div class="grid g3">
+{groups[g].map((i:any)=>(<article class="card" tabindex="0" data-detail data-detail-img={itemPhoto(i)} data-detail-title={i.title} data-detail-meta={`${i.date ?? ''} · ${i.category ?? ''}`} data-detail-body={i.summary ?? ''}><img src={itemPhoto(i)} srcset={webpSrcset(itemPhoto(i)) || undefined} sizes={SIZES.card} width="640" height="512" alt="" loading="lazy" decoding="async"><div class="pad">{i.date && <span class="tag">{i.date}</span>} {i.category && <span class="tag">{i.category}</span>}<h3>{i.title || i.name}</h3><p>{i.summary || i.story || ''}</p><p class="small">Tap the card for the full detail →</p></div></article>))}
+</div></div>
+))}
+{items.length === 0 && <p>No achievements published yet.</p>}
+<p class="confirm">Achievements: TO CONFIRM with the school.</p>
+</div></section>
+</Layout>

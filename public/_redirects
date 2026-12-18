@@ -1,0 +1,3 @@
+# Cloudflare Pages redirects. Add one line per old URL, e.g.:
+# /old-page  /new-page  301
+# NOTE: do NOT redirect /admin — Astro serves the dashboard at /admin.

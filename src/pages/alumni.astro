@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEnv, getList, schema } from '../lib/db';
+import { photoSrc, webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+import * as seed from '../lib/seed-data';
+const env = getEnv(Astro.locals);
+const items: any[] = (await getList(env, schema.alumni, seed.ALUMNI)).filter((x:any)=>x.published!==0);
+const initials = (n: string) => (n || 'IPS').split(/\s+/).filter((w: string) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w: string) => w[0].toUpperCase()).join('') || 'IPS';
+---
+<Layout title="Alumni">
+<section><div class="wrap"><p class="eyebrow">Alumni Success Stories</p><h1 class="page-title">Alumni success stories</h1>
+<figure class="banner"><picture><source srcset={webpSrcset('/images/ground.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/ground-640.jpg" srcset={jpgSrcset('/images/ground.jpg')} sizes={SIZES.banner} alt="School ground at Islamia Public School Kuro" width="960" height="768" fetchpriority="high" decoding="async"></picture><figcaption>The school ground at Islamia Public School Kuro.</figcaption></figure>
+<p class="lead">Former students of Islamia Public School Kuro — what they went on to do. Tap any card to open the full story.</p>
+<div class="grid g3">
+{items.map((i:any)=>{ const src = photoSrc(i.photo_key ?? i.photo); return (<article class="card" tabindex="0" data-detail data-detail-img={src} data-detail-title={i.name} data-detail-meta={i.detail ?? ''} data-detail-body={i.story ?? ''}><div class="pad"><div class="person"><div class="portrait">{src ? <img src={src} alt={`Photo of ${i.name}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(i.name)}</span>}</div><div>{i.date && <span class="tag">{i.date}</span>} {i.category && <span class="tag">{i.category}</span>}<h3>{i.title || i.name}</h3><p>{i.detail ? <b>{i.detail}<br></b> : ''}</p></div></div><p>{i.summary || i.story || ''}</p><p class="small">Tap the card for the full story →</p></div></article>); })}
+</div>
+<p class="confirm">Alumni stories: TO CONFIRM with the school.</p>
+</div></section>
+</Layout>

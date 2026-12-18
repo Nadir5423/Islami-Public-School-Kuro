@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEnv, getList, getFacebookMedia, schema } from '../lib/db';
+import { photoSrc, webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+import * as seed from '../lib/seed-data';
+const env = getEnv(Astro.locals);
+const gal: any[] = (await getList(env, schema.galleryItems, seed.GALLERY)).filter((x:any)=>x.published!==0);
+const galPhoto = (g: any) => photoSrc(g?.photo_key) || `/images/${g.file_name}`;
+const galWebp = (g: any) => g?.photo_key ? galPhoto(g) : `/images/${g.webp_name}`;
+const media: any[] = await getFacebookMedia(env);
+const videos = media.filter((m:any)=>m.kind==='video');
+const fbPhotos = media.filter((m:any)=>m.kind==='photo');
+const albums: any[] = (seed.FACEBOOK_MEDIA as any).photos ?? [];
+const albumImg: Record<string,string> = { 'Annual Result Ceremony 2026 — highlights': '/images/assembly.webp', 'Annual Function & Prize Distribution Ceremony 2026': '/images/assembly.webp', 'Computer lab — \'Creative starts from here\'': '/images/computer-lab.webp', 'Result 2024 album': '/images/ground.webp', 'Cover photos album': '/images/classroom.webp' };
+---
+<Layout title="Gallery">
+<section><div class="wrap"><p class="eyebrow">Gallery</p><h1 class="page-title">School gallery</h1>
+<p class="lead">Real photos from the school campus, grouped by event. Tap any photo to see it full size — nothing is cropped.</p>
+<h3>Campus</h3>
+<div class="grid g3">
+{gal.map((g:any)=>(<figure class="photo"><button type="button" data-lightbox data-full={galPhoto(g)} data-alt={g.alt_text} data-caption={g.caption}><picture><source srcset={webpSrcset(galWebp(g)) || galWebp(g)} sizes={SIZES.gallery} type="image/webp"><img src={galPhoto(g)} srcset={jpgSrcset(galPhoto(g)) || undefined} sizes={SIZES.gallery} alt={g.alt_text} width="640" height="512" loading="lazy" decoding="async"></picture></button><figcaption class="pad">{g.caption}</figcaption></figure>))}
+</div>
+<h3>Event albums (on Facebook)</h3>
+<p>Albums on the school's Facebook page.</p>
+<div class="grid g3">
+{albums.map((a:any)=>(<article class="card"><img src={albumImg[a.title] ?? '/images/assembly.webp'} srcset={webpSrcset(albumImg[a.title] ?? '/images/assembly.webp')} sizes={SIZES.card} width="640" height="512" alt="" loading="lazy" decoding="async"><div class="pad">{a.date && <span class="tag">{a.date}</span>}<h3>{a.title}</h3><p>{a.summary}</p><p><a href={a.url ?? 'https://www.facebook.com/ipskghancheGB/photos'} target="_blank" rel="noopener">View the photos on Facebook →</a></p></div></article>))}
+</div>
+<p>Facebook cover photo (school building): <a href="https://www.facebook.com/photo/?fbid=1536453415182530&set=a.441009368060279">view on Facebook</a>.</p>
+{fbPhotos.length > 0 && (<><h3>Photos on Facebook</h3><div class="grid g3">
+{fbPhotos.map((p:any)=>(<article class="card"><div class="pad"><h3>{p.title}</h3><p><a href={p.url} target="_blank" rel="noopener">View the photo on Facebook →</a></p></div></article>))}
+</div></>)}
+</div></section>
+<section class="section-alt" id="videos"><div class="wrap"><p class="eyebrow">Videos</p><h2>Videos on Facebook</h2><div class="grid g3">
+{videos.map((v:any)=>(<article class="card"><div class="pad"><span class="tag">Video · {v.duration}</span><h3>{v.title}</h3>{v.views && <p>Views: {v.views}</p>}<p><a href={v.url} target="_blank" rel="noopener">Watch on Facebook</a></p></div></article>))}
+</div><p><a href="https://www.facebook.com/ipskghancheGB">See all videos on the Facebook page →</a></p></div></section>
+</Layout>

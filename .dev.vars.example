@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local dev. NEVER commit .dev.vars.
+# ADMIN_PASSWORD_HASH = sha256 hex of your admin password.
+# Generate it with: npm run admin:hash
+# Example (password "change-me-now" — DO NOT use this value):
+# ADMIN_PASSWORD_HASH=4d3d0c3b2b2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e
+# SESSION_SECRET = a long random string, used to sign session cookies.
+# Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+ADMIN_PASSWORD_HASH=
+SESSION_SECRET=

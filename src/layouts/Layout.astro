@@ -1,0 +1,45 @@
+---
+import { getSettings, getEnv } from '../lib/db';
+const env = getEnv(Astro.locals);
+const s: any = await getSettings(env);
+const { title = 'Islamia Public School Kuro (Reg)', preloadSrcset = '', preloadSizes = '' } = Astro.props;
+---
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{preloadSrcset && <link rel="preload" as="image" imagesrcset={preloadSrcset} imagesizes={preloadSizes} fetchpriority="high">}
+<title>{title} — Islamia Public School Kuro (Reg), Ghanche</title>
+<meta name="description" content="Islamia Public School Kuro (Reg) — a community school in Kuro, Ghanche, Gilgit-Baltistan, Nursery to Class 8. Education for Life.">
+<meta property="og:title" content={title}><meta property="og:type" content="website">
+<meta property="og:image" content="/images/logo.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="/assets/main.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"School","name":"Islamia Public School Kuro (Reg)","address":{"@type":"PostalAddress","addressLocality":"Kuro","addressRegion":"Gilgit-Baltistan","addressCountry":"PK"},"sameAs":["https://www.facebook.com/ipskghancheGB"]}</script>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="util"><div class="wrap"><span>Kuro, Tehsil Daghoni, District Ghanche, Gilgit-Baltistan</span><span><a href="https://www.facebook.com/ipskghancheGB">Facebook: Islamia Public School Kuro Ghanche</a> &nbsp;·&nbsp; <a href="/contact">Contact</a></span></div></div>
+<header class="site"><div class="nav">
+<a class="brand" href="/"><picture><source srcset="/images/logo-128.webp 128w, /images/logo.webp 256w" sizes="56px" type="image/webp"><img src="/images/logo-128.jpg" alt="Logo of Islamia Public School Kuro (Reg) — Education for Life" width="56" height="56" fetchpriority="high" decoding="async"></picture><span><b>Islamia Public School Kuro (Reg)</b><span>Education for Life · Nursery to Class 8</span></span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="main-nav">☰ Menu</button>
+<nav class="main" id="main-nav" aria-label="Main navigation"><ul>
+<li><a href="/">Home</a></li><li><a href="/about">About</a></li><li><a href="/academics">Academics</a></li><li><a href="/achievements">Achievements</a></li><li><a href="/alumni">Alumni</a></li><li><a href="/faculty">Faculty</a></li><li><a href="/news">News</a></li><li><a href="/gallery">Gallery</a></li><li><a href="/contact">Contact</a></li>
+</ul></nav></div></header>
+<main id="main"><slot /></main>
+<footer><div class="wrap"><div class="foot">
+<div><img src="/images/logo-128.webp" alt="School logo" width="64" height="64" loading="lazy" decoding="async">
+<h3>Islamia Public School Kuro (Reg)</h3><p>{s?.motto ?? 'EDUCATION FOR LIFE'}</p>
+<p class="small">Kuro, Tehsil Daghoni, District Ghanche, Gilgit-Baltistan, Pakistan.<br>Nursery to Class 8 · English first.</p></div>
+<nav aria-label="Footer"><h3>Pages</h3><p><a href="/">Home</a><br><a href="/about">About</a><br><a href="/academics">Academics</a><br><a href="/achievements">Achievements</a><br><a href="/alumni">Alumni</a><br><a href="/faculty">Faculty</a><br><a href="/news">News</a><br><a href="/gallery">Gallery</a><br><a href="/contact">Contact</a></p></nav>
+<div><h3>Contact</h3><p class="small">Email: <a href={`mailto:${s?.email ?? ''}`}>{s?.email ?? 'Email — to confirm'}</a> — TO CONFIRM<br>Phone: {s?.phone ?? 'TO CONFIRM'}<br><a href="https://www.facebook.com/ipskghancheGB">Facebook page</a><br><a href="https://maps.app.goo.gl/mgaitbarcbb7eced9">Google Maps link</a></p>
+<p class="small">Founding year, phone, email: TO CONFIRM.</p></div>
+</div><hr class="rule"><p class="small">© 2026 Islamia Public School Kuro (Reg). School logo and photos remain school property. Website code: MIT — see LICENSE.</p></div></footer>
+<script src="/assets/main.js" defer></script>
+<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+  <img id="lightbox-img" src="" alt="">
+  <div class="lb-bar"><p id="lightbox-cap"></p><button class="lb-close" id="lightbox-close" type="button">Close</button></div>
+</dialog>
+<dialog class="detail" id="detail-dialog" aria-label="Detail view">
+  <figure class="poster"><img id="detail-img" src="" alt=""><h3 id="detail-title"></h3></figure>
+  <div class="detail-body"><p class="meta" id="detail-meta"></p><p id="detail-body"></p></div>
+  <button class="detail-close" id="detail-close" type="button">Close</button>
+</dialog>
+</body></html>

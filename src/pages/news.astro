@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEnv, getList, schema } from '../lib/db';
+import { photoSrc, webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+import * as seed from '../lib/seed-data';
+const env = getEnv(Astro.locals);
+const ann: any[] = (await getList(env, schema.announcements, seed.ANNOUNCEMENTS)).filter((x:any)=>x.published!==0);
+const evts: any[] = (await getList(env, schema.events, seed.EVENTS)).filter((x:any)=>x.published!==0);
+const items: any[] = [...ann.map((a:any)=>({...a, kind:'Announcement'})), ...evts.map((e:any)=>({...e, kind:'Event'}))]
+  .sort((a:any,b:any)=>String(b.date||'').localeCompare(String(a.date||'')));
+// Relevant poster for each item: an item's own uploaded photo wins; otherwise
+// pick the campus photo that matches the event — ceremony/prize/result cards
+// use the assembly (crowd/stage) photo, quiz/academic cards use the classroom,
+// computer/IT cards use the computer lab, recognition/teacher cards use the
+// school ground (outdoor ceremony). Never a random photo.
+const posterFor = (cat: any, title?: any) => {
+  const t = String((title || '') + ' ' + (cat || '')).toLowerCase();
+  if (t.includes('computer') || t.includes('lab') || t.includes(' it')) return '/images/computer-lab.webp';
+  if (t.includes('quiz') || t.includes('academic') || t.includes('class')) return '/images/classroom.webp';
+  if (t.includes('recognition') || t.includes('afaq') || t.includes('teacher')) return '/images/ground.webp';
+  return '/images/assembly.webp';
+};
+const itemPhoto = (it: any) => photoSrc(it?.photo_key) || posterFor(it?.category, it?.title);
+---
+<Layout title="News & Announcements">
+<section><div class="wrap"><p class="eyebrow">News &amp; Announcements</p><h1 class="page-title">News &amp; events</h1>
+<figure class="banner"><picture><source srcset={webpSrcset('/images/assembly.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/assembly-640.jpg" srcset={jpgSrcset('/images/assembly.jpg')} sizes={SIZES.banner} alt="Morning assembly at Islamia Public School Kuro" width="896" height="717" loading="lazy" decoding="async"></picture><figcaption>Annual Function &amp; Prize Distribution Ceremony, 6 December 2026.</figcaption></figure>
+<p class="lead">Announcements and school events, newest first. Tap any card to open its poster view with the full detail.</p>
+<p class="confirm">Photos from the Annual Result Ceremony, 6 Dec 2026: the school's official Facebook post has 20 photos — the decorated stage, trophies, students performing and receiving prizes, and the audience. <a href="https://www.facebook.com/ipskghancheGB/posts/pfbid02e1XybeePT5zT7DgKDHhmXeZtqbBNJHSRgGhbvBUfDBCUzbEducmUVHF2FRc11frfl" target="_blank" rel="noopener">See the 20 photos on Facebook →</a></p>
+<div class="grid g3">
+{items.map((i:any)=>(<article class="card" tabindex="0" data-detail data-detail-img={itemPhoto(i)} data-detail-title={i.title} data-detail-meta={`${i.kind ?? ''} · ${i.date ?? ''} · ${i.category ?? ''}`} data-detail-body={i.summary ?? ''}><img src={itemPhoto(i)} srcset={webpSrcset(itemPhoto(i)) || undefined} sizes={SIZES.card} width="640" height="512" alt="" loading="lazy" decoding="async"><div class="pad">{i.date && <span class="tag">{i.date}</span>} {i.category && <span class="tag">{i.category}</span>} <span class="tag">{i.kind}</span><h3>{i.title || i.name}</h3><p>{i.summary || i.story || ''}</p><p class="small">Tap the card for the full detail →</p></div></article>))}
+</div>
+{items.length === 0 && <p>No news or events published yet.</p>}
+<p class="confirm">News and events: TO CONFIRM with the school.</p>
+</div></section>
+</Layout>

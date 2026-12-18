@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEnv, getSettings } from '../lib/db';
+import { webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+const env = getEnv(Astro.locals);
+const s: any = await getSettings(env);
+---
+<Layout title="Academics">
+<section><div class="wrap"><p class="eyebrow">Academics</p><h1 class="page-title">Learning at IPS Kuro</h1>
+<p class="lead">{s?.academics_intro ?? 'Nursery to Class 8, English first. Classes are taught in Nursery / K.G., Primary and Middle sections.'}</p>
+<figure class="banner"><picture><source srcset={webpSrcset('/images/computer-lab.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/computer-lab-640.jpg" srcset={jpgSrcset('/images/computer-lab.jpg')} sizes={SIZES.banner} alt="Computer laboratory at Islamia Public School Kuro" width="900" height="720" loading="lazy" decoding="async"></picture><figcaption>Hands-on computer IT in the school computer laboratory.</figcaption></figure>
+<h3>Nursery &amp; K.G.</h3><p>{s?.academics_nursery ?? 'Early learning — reading, counting, stories and play. Exact class list and timetable: TO CONFIRM with the school.'}</p>
+<h3>Primary</h3><p>{s?.academics_primary ?? 'Islamic ethics, Urdu reading, basic English, elementary mathematics, general science, storytelling and arts.'}</p>
+<h3>Middle (Classes 6–8)</h3><p>{s?.academics_middle ?? 'General sciences, social studies, hands-on computer IT, speech and debates, mathematics, and community events.'}</p>
+<p class="confirm">Fees, timetable and affiliation: TO CONFIRM.</p>
+<p>Our teachers — <a href="/faculty">meet the faculty →</a></p></div></section>
+</Layout>
