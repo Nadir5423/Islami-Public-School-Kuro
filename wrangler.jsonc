@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "ips-kuro-website",
+	"name": "islami-public-school-kuro",
 	"compatibility_date": "2026-12-17",
 	"compatibility_flags": [
 		"nodejs_compat"
@@ -12,12 +12,6 @@
 			"database_name": "ips-kuro-db",
 			"database_id": "a63837f7-b80a-4d9f-9d58-254328e77d6a",
 			"migrations_dir": "db/migrations"
-		},
-		{
-			"binding": "ips_kuro_db",
-			"database_name": "ips-kuro-db",
-			"database_id": "a63837f7-b80a-4d9f-9d58-254328e77d6a",
-			"remote": true
 		}
 	]
 }
