@@ -1,13 +1,29 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ips-kuro-website",
-  "compatibility_date": "2026-12-17",
-  "compatibility_flags": ["nodejs_compat"],
-  "pages_build_output_dir": "dist",
-  "d1_databases": [
-    { "binding": "DB", "database_name": "ips-kuro-db", "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID", "migrations_dir": "db/migrations" }
-  ],
-  "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "ips-kuro-media" }
-  ]
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "ips-kuro-website",
+	"compatibility_date": "2026-12-17",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"pages_build_output_dir": "dist",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "ips-kuro-db",
+			"database_id": "a63837f7-b80a-4d9f-9d58-254328e77d6a",
+			"migrations_dir": "db/migrations"
+		},
+		{
+			"binding": "ips_kuro_db",
+			"database_name": "ips-kuro-db",
+			"database_id": "a63837f7-b80a-4d9f-9d58-254328e77d6a",
+			"remote": true
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "ips-kuro-media"
+		}
+	]
 }
