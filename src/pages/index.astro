@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getEnv, getSettings, getList, getPrincipal, getHistory, schema } from '../lib/db';
-import { photoSrc, webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+import { getEnv, getSettings, getList, getPrincipal, schema } from '../lib/db';
+import { photoSrc, webpSrcset, SIZES } from '../lib/media';
 import * as seed from '../lib/seed-data';
 const env = getEnv(Astro.locals);
 const s: any = await getSettings(env);
@@ -11,162 +11,187 @@ const ach: any[] = (await getList(env, schema.achievements, seed.ACHIEVEMENTS)).
 const alum: any[] = (await getList(env, schema.alumni, seed.ALUMNI)).filter((x:any)=>x.published!==0);
 const founders: any[] = (await getList(env, schema.founders, seed.FOUNDERS)).filter((x:any)=>x.published!==0);
 const fac: any[] = (await getList(env, schema.faculty, seed.FACULTY)).filter((x:any)=>x.published!==0);
-const facSenior: any[] = fac.filter((x:any)=>x.category === 'senior');
-const facCurrent: any[] = fac.filter((x:any)=>x.category !== 'senior' && x.category !== 'former');
-const facPreview: any[] = [...facSenior, ...facCurrent].slice(0,4);
-// Shuffle helper — home sliders show people in a RANDOM order on every
-// load (a new shuffle per request, server-side). Nothing is invented:
-// only the order changes, never the people or their details.
-const shuffle = (arr: any[]) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const alumHome: any[] = shuffle(alum).slice(0,5);
-const foundersHome: any[] = shuffle(founders).slice(0,3);
-const facHome: any[] = shuffle(facPreview);
-const gal: any[] = (await getList(env, schema.galleryItems, seed.GALLERY)).filter((x:any)=>x.published!==0);
+const facCurrent: any[] = fac.filter((x:any)=>x.category === 'current');
 const princ: any = await getPrincipal(env);
 const initials = (n: string) => (n || 'IPS').split(/\s+/).filter((w: string) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w: string) => w[0].toUpperCase()).join('') || 'IPS';
 const princPhoto = photoSrc(princ?.photo_key ?? princ?.photo);
-// Relevant poster for each item: an item's own uploaded photo wins; otherwise
-// pick the campus photo that matches the event — ceremony/prize/result cards
-// use the assembly (crowd/stage) photo, quiz/academic cards use the classroom,
-// computer/IT cards use the computer lab, recognition/teacher cards use the
-// school ground (outdoor ceremony). Never a random photo.
+const stats = [
+  { v: s?.founding_year || '1998', label: 'Year founded' },
+  { v: s?.students_total || '312', label: 'Students enrolled now' },
+  { v: s?.students_girls || '144', label: 'Girls' },
+  { v: s?.students_boys || '168', label: 'Boys' },
+  { v: String(alum.length || 11), label: 'Alumni listed' },
+  { v: s?.classes || 'Nursery to Class 8', label: 'Classes' },
+];
+const abroad: any[] = alum.filter((a:any)=>Number(a.studying_abroad) === 1);
+const prestigious: any[] = alum.filter((a:any)=>a.prestigious_university && String(a.prestigious_university).trim() !== '');
+const prestigiousPk: any[] = prestigious.filter((a:any)=>Number(a.studying_abroad) !== 1);
+const achStudent: any[] = ach.filter((a:any)=>(a.type ?? 'student') === 'student');
+const firstSentence = (t: string) => { const s2 = String(t || '').trim(); const m = s2.match(/^[^.!?]+[.!?]/); return m ? m[0] : s2; };
+const now = new Date(); const todayStr = now.toISOString().slice(0,10);
+const monthAgo = new Date(now.getTime() - 30*24*60*60*1000).toISOString().slice(0,10);
+const newsEvents = [...ann.map((a:any)=>({...a, kind:'Announcement'})), ...evts.map((e:any)=>({...e, kind:'Event'}))]
+  .sort((a:any,b:any)=>String(b.date||'').localeCompare(String(a.date||'')));
+const heroNews = newsEvents.find((a:any)=>{ const d = String(a.date || '').slice(0,10); return d && (d >= monthAgo); });
 const posterFor = (cat: any, title?: any) => {
   const t = String((title || '') + ' ' + (cat || '')).toLowerCase();
-  if (t.includes('computer') || t.includes('lab') || t.includes(' it')) return '/images/computer-lab.webp';
-  if (t.includes('quiz') || t.includes('academic') || t.includes('class')) return '/images/classroom.webp';
-  if (t.includes('recognition') || t.includes('afaq') || t.includes('teacher')) return '/images/ground.webp';
-  return '/images/assembly.webp';
+  if (t.includes('computer') || t.includes('lab') || t.includes(' it')) return '/images/computer-lab-card.webp';
+  if (t.includes('quiz') || t.includes('academic') || t.includes('class')) return '/images/classroom-card.webp';
+  if (t.includes('recognition') || t.includes('afaq') || t.includes('teacher')) return '/images/ground-card.webp';
+  return '/images/assembly-card.webp';
 };
 const itemPhoto = (it: any) => photoSrc(it?.photo_key) || posterFor(it?.category, it?.title);
-const galPhoto = (g: any) => photoSrc(g?.photo_key) || `/images/${g.file_name}`;
-const galWebp = (g: any) => g?.photo_key ? galPhoto(g) : `/images/${g.webp_name}`;
-const newsEvents = [...ann.map((a:any)=>({...a, kind:'Announcement'})), ...evts.map((e:any)=>({...e, kind:'Event'}))]
-  .sort((a:any,b:any)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,3);
-const slides = [
-  { webp:'/images/assembly.webp', jpg:'/images/assembly.jpg', w:896, h:717, alt:'Morning assembly at Islamia Public School Kuro', caption:'Morning assembly at Islamia Public School Kuro', eager:true },
-  { webp:'/images/classroom.webp', jpg:'/images/classroom.jpg', w:896, h:717, alt:'A classroom at Islamia Public School Kuro', caption:'A classroom at Islamia Public School Kuro', eager:false },
-  { webp:'/images/computer-lab.webp', jpg:'/images/computer-lab.jpg', w:900, h:720, alt:'Computer laboratory at Islamia Public School Kuro', caption:'Computer laboratory — “Creative starts from here — Big Dreams, Small Lab!”', eager:false },
-  { webp:'/images/ground.webp', jpg:'/images/ground.jpg', w:960, h:768, alt:'School ground at Islamia Public School Kuro', caption:'The school ground at Islamia Public School Kuro', eager:false },
-  { webp:'/images/assembly-close.webp', jpg:'/images/assembly-close.jpg', w:896, h:504, alt:'Morning assembly at Islamia Public School Kuro — closer view', caption:'Morning assembly — a closer view (5th slide: closer crop of the assembly photo; only 4 distinct campus photos exist)', eager:false },
-];
+const personImg = (src: string, name: string) => src ? `<img src="${src}" alt="Photo of ${name}" loading="lazy" decoding="async" width="640" height="800">` : '';
+import Deck from '../components/Deck.astro';
 ---
-<Layout title="Home" preloadSrcset={webpSrcset('/images/assembly.webp')} preloadSizes={SIZES.hero}>
-<div class="hero">
-  <div class="hero-slides" role="region" aria-label="School photographs">
-    {slides.map((sl:any, i:number)=>(
-      <figure class={`slide${i===0 ? ' active' : ''}`}><picture><source srcset={i===0 ? webpSrcset(sl.webp) : undefined} data-srcset={i===0 ? undefined : webpSrcset(sl.webp)} sizes={SIZES.hero} type="image/webp"><img src={i===0 ? sl.jpg : undefined} srcset={i===0 ? jpgSrcset(sl.jpg) : undefined} data-src={i===0 ? undefined : sl.jpg.replace('.jpg','-640.jpg')} data-srcset={i===0 ? undefined : jpgSrcset(sl.jpg)} sizes={SIZES.hero} alt={sl.alt} width={sl.w} height={sl.h} fetchpriority={i===0 ? 'high' : undefined} loading={i===0 ? 'eager' : 'lazy'} decoding="async"></picture><figcaption>{sl.caption}</figcaption></figure>
-    ))}
-  </div>
-  <div class="hero-content">
-    <h1>{s?.school_name ?? 'Islamia Public School Kuro (Reg)'}</h1>
-    <p class="tagline">{s?.motto ?? 'EDUCATION FOR LIFE'}</p>
-    <p class="hero-buttons"><a class="btn" href="/contact">Admission enquiry</a></p>
-  </div>
-  <div class="hero-controls">
-    <p class="hero-caption" id="hero-caption" aria-live="polite">{slides[0].caption}</p>
-    <div class="dots" role="tablist" aria-label="Choose photo">{slides.map((_:any, i:number)=>(<button type="button" role="tab" aria-label={`Photo ${i+1} of ${slides.length}`} aria-current={i===0 ? 'true' : 'false'}></button>))}</div>
-    <button type="button" id="hero-pause">Pause slideshow</button>
-  </div>
+<Layout title="Home">
+{/* BeSchool home hero: photo left, big serif title right, red Learn more */}
+<section class="bes-hero"><div class="wrap">
+<div class="bes-hero-text">
+<p class="eyebrow">Welcome to our school</p>
+<h1>Islamia Public School Kuro (Reg)</h1>
+<p>Education for Life — a community school in Kuro, Ghanche, Gilgit-Baltistan, teaching children from Nursery to Class 8, English first.</p>
+<p><a class="btn" href="/about">Learn more ›</a></p>
 </div>
-<div class="stats"><div class="wrap">
-  <div><b>Nursery – Class 8</b><span>Classes taught at the school</span></div>
-  <div><b>705 followers</b><span>On the school's Facebook page</span></div>
-  <div><b>6 Dec 2026</b><span>Annual Function &amp; Prize Distribution</span></div>
-</div></div>
-
-<section><div class="wrap">
-<p class="eyebrow">Welcome</p><h2>Welcome by the Principal</h2>
-<div class="person">
-  <div class="portrait">{princPhoto ? <img src={princPhoto} alt={`Photo of ${princ?.name ?? 'the Principal'}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(princ?.name ?? '')}</span>}</div>
-  <div>
-    <blockquote><p>{princ?.message ?? 'TO CONFIRM — the principal\'s message has not been provided yet.'}</p><footer>— {princ?.name ?? 'Principal — name to confirm'}</footer></blockquote>
-        <p><a href="/about#principal">Read the full Principal's Message →</a></p>
-  </div>
-</div>
-<p class="confirm">Founding year: {s?.founding_year ?? 'TO CONFIRM'}</p>
+<Deck />
 </div></section>
-
-<section class="section-alt"><div class="wrap"><p class="eyebrow">Alumni</p><h2>Alumni success stories</h2>
-<p class="small">Photo, name and current profession only — tap a card for the full story on the Alumni page.</p>
-<div class="hslider" data-slider>
-<div class="slider-head"><span class="slider-hint">Swipe to see more →</span><span class="slider-arrows"><button type="button" data-slide-prev aria-label="Previous alumni">‹</button><button type="button" data-slide-next aria-label="Next alumni">›</button></span></div>
-<div class="slider-track">
-{alumHome.map((a:any)=>{ const src = photoSrc(a.photo_key ?? a.photo); return (
-<a class="card person-card" href="/alumni">
-<div class="pad person-mini"><div class="portrait">{src ? <img src={src} alt={`Photo of ${a.name}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(a.name)}</span>}</div><h3>{a.name}</h3>{a.detail ? <p><b>{a.detail}</b></p> : null}</div>
-</a>); })}
+<div class="hero-cta-row">
+<a class="btn" href="/faculty">Our teachers <span class="arrow">›</span></a>
+<a class="btn-gold" href="/academics">All classes <span class="arrow">›</span></a>
+<a class="btn-white" href="/contact">Contact us <span class="arrow">›</span></a>
 </div>
-<div class="slider-dots" role="tablist" aria-label="Choose alumnus">{alumHome.map((_:any, i:number)=>(<button type="button" role="tab" aria-label={`Alumnus ${i+1} of ${alumHome.length}`} aria-current={i===0 ? 'true' : 'false'}></button>))}</div>
-</div><p><a href="/alumni">All alumni stories →</a></p></div></section>
 
-<section><div class="wrap"><p class="eyebrow">Founders</p><h2>Founded by the community</h2>
-<p class="small">Photo and name, with current profession when known — full founder details on the About page.</p>
-<div class="hslider" data-slider>
-<div class="slider-head"><span class="slider-hint">Swipe to see more →</span><span class="slider-arrows"><button type="button" data-slide-prev aria-label="Previous founder">‹</button><button type="button" data-slide-next aria-label="Next founder">›</button></span></div>
-<div class="slider-track">
-{foundersHome.map((f:any)=>{ const src = photoSrc(f.photo_key ?? f.photo); return (
-<a class="card person-card" href="/about#founders">
-<div class="pad person-mini"><div class="portrait">{src ? <img src={src} alt={`Photo of ${f.name}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(f.name)}</span>}</div><h3>{f.name}</h3>{f.role && f.role !== 'TO CONFIRM' ? <p><b>{f.role}</b></p> : null}</div>
-</a>); })}
+{heroNews && (
+<section class="band-navy news-banner"><div class="wrap">
+<p class="eyebrow">Latest News</p>
+<p class="news-meta">{heroNews.date} · {heroNews.kind}</p>
+<h2>{heroNews.title}</h2>
+<p>{firstSentence(heroNews.summary)}</p>
+<p><a class="btn-light" href={`/news#${heroNews.kind==='Announcement' ? 'a' : 'e'}-${heroNews.id}`}>Read Details</a> &nbsp; <a class="btn-ghost-light" href="/news">All News &amp; Events</a></p>
+</div></section>
+)}
+
+{/* History of our school: text left, large photo right */}
+<section><div class="wrap"><div class="split">
+<div>
+<p class="eyebrow">About us</p><h2>History of our school</h2>
+<p><b>Islamia Public School Kuro began in 1998 as Tameer-e-Millat Public School Kuro, in two rented rooms with 23 children and two teachers.</b></p>
+<p>The people of Kuro village gave land, raised funds and built the first classrooms with their own hands. In 2010 the school was renamed Islamia Public School Kuro (Reg). Today it teaches 312 children from Nursery to Class 8.</p>
+<p><a class="btn" href="/faculty">Our teachers ›</a></p>
 </div>
-<div class="slider-dots" role="tablist" aria-label="Choose founder">{foundersHome.map((_:any, i:number)=>(<button type="button" role="tab" aria-label={`Founder ${i+1} of ${foundersHome.length}`} aria-current={i===0 ? 'true' : 'false'}></button>))}</div>
-</div><p><a href="/about#founders">Founder details on About IPS →</a></p></div></section>
-
-<section class="section-alt"><div class="wrap"><p class="eyebrow">Faculty</p><h2>Meet our teachers</h2>
-<p class="small">Photo, name and role only — tap a card for the full detail on the Faculty page.</p>
-<div class="hslider" data-slider>
-<div class="slider-head"><span class="slider-hint">Swipe to see more →</span><span class="slider-arrows"><button type="button" data-slide-prev aria-label="Previous teacher">‹</button><button type="button" data-slide-next aria-label="Next teacher">›</button></span></div>
-<div class="slider-track">
-{facHome.map((f:any)=>{ const src = photoSrc(f.photo_key); const role = [f.role, f.subject].filter((v:any)=>v && v !== 'TO CONFIRM').join(' · '); return (
-<a class="card person-card" href="/faculty">
-<div class="pad person-mini"><div class="portrait">{src ? <img src={src} alt={`Photo of ${f.name}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(f.name)}</span>}</div><h3>{f.name}</h3>{role ? <p><b>{role}</b></p> : null}</div>
-</a>); })}
-</div>
-<div class="slider-dots" role="tablist" aria-label="Choose teacher">{facHome.map((_:any, i:number)=>(<button type="button" role="tab" aria-label={`Teacher ${i+1} of ${facHome.length}`} aria-current={i===0 ? 'true' : 'false'}></button>))}</div>
-</div><p><a href="/faculty">All faculty, senior and former →</a></p></div></section>
-
-<section><div class="wrap"><p class="eyebrow">Why IPS Kuro</p><h2>What makes the school stand out</h2>
-<div class="grid g3">
-<article class="card"><div class="pad"><h3>Care for every child</h3><p>A small community school where teachers know every child by name — Nursery to Class 8.</p></div></article>
-<article class="card"><div class="pad"><h3>Faith and values</h3><p>Islamic ethics, Balti culture and open dialogue with parents, in the school's own public words.</p></div></article>
-<article class="card"><div class="pad"><h3>Practical skills</h3><p>Hands-on computer IT in the school computer lab — “Creative starts from here — Big Dreams, Small Lab!”</p></div></article>
+<figure><img src="/images/classroom.webp" srcset={webpSrcset('/images/classroom.webp')} sizes={SIZES.card} alt="Children learning in a classroom at Islamia Public School Kuro" width="896" height="717" loading="lazy" decoding="async"></figure>
 </div></div></section>
 
-<section><div class="wrap"><p class="eyebrow">Learning</p><h2>Learning stages</h2>
-<div class="grid g3">
-<article class="card"><div class="pad"><h3>Nursery &amp; K.G.</h3><p>Early learning — reading, counting, stories and play.</p></div></article>
-<article class="card"><div class="pad"><h3>Primary</h3><p>Islamic ethics, Urdu reading, basic English, mathematics, science, storytelling and arts.</p></div></article>
-<article class="card"><div class="pad"><h3>Middle (Classes 6–8)</h3><p>Sciences, social studies, hands-on computer IT, speech and debates, and community events.</p></div></article>
-</div><p><a href="/academics">Full academic details →</a></p></div></section>
-
-<section class="section-alt"><div class="wrap"><p class="eyebrow">Our campus</p><h2>See the school</h2>
-<div class="hslider" data-slider>
-<div class="slider-head"><span class="slider-hint">Swipe to see more →</span><span class="slider-arrows"><button type="button" data-slide-prev aria-label="Previous campus photo">‹</button><button type="button" data-slide-next aria-label="Next campus photo">›</button></span></div>
-<div class="slider-track">
-{gal.map((g:any)=>(<figure class="photo pair-card"><button type="button" data-lightbox data-full={galPhoto(g)} data-alt={g.alt_text} data-caption={g.caption}><picture><source srcset={webpSrcset(galWebp(g)) || galWebp(g)} sizes={SIZES.gallery} type="image/webp"><img src={galPhoto(g)} srcset={jpgSrcset(galPhoto(g)) || undefined} sizes={SIZES.gallery} alt={g.alt_text} width="640" height="512" loading="lazy" decoding="async"></picture></button><figcaption class="pad">{g.caption}</figcaption></figure>))}
+{/* Lessons */}
+<section class="section-alt"><div class="wrap">
+<div class="lessons">
+<div class="lessons-panel"><h2>Lessons</h2><p>Our teachers develop children's skills.</p><img src="/images/ground.webp" srcset={webpSrcset('/images/ground.webp')} sizes={SIZES.card} alt="Children on the school ground at Islamia Public School Kuro" width="640" height="800" loading="lazy" decoding="async"></div>
+<div class="lessons-grid">
+<div class="lesson-item"><span class="lesson-icon">S</span><p>Sport lessons</p></div>
+<div class="lesson-item"><span class="lesson-icon">D</span><p>Drawing lessons</p></div>
+<div class="lesson-item"><span class="lesson-icon">M</span><p>Music lessons</p></div>
+<div class="lesson-item"><span class="lesson-icon">H</span><p>History lessons</p></div>
+<div class="lesson-item"><span class="lesson-icon">N</span><p>Nature lessons</p></div>
+<div class="lesson-item"><span class="lesson-icon">M</span><p>Math lessons</p></div>
+<p style="grid-column:1/-1">English, Urdu, mathematics, science, Islamiat and computer studies — from Nursery to Class 8, with sport, drawing, music and nature lessons alongside.</p>
+<p style="grid-column:1/-1"><a class="btn" href="/academics">Learn more ›</a></p>
 </div>
-<div class="slider-dots" role="tablist" aria-label="Choose campus photo">{gal.map((_:any, i:number)=>(<button type="button" role="tab" aria-label={`Campus photo ${i+1} of ${gal.length}`} aria-current={i===0 ? 'true' : 'false'}></button>))}</div>
-</div><p><a href="/gallery">Full gallery →</a> &nbsp; <a href="/gallery#videos">Videos on Facebook →</a></p>
-<p>School building photo: <a href="https://www.facebook.com/photo/?fbid=1536453415182530&set=a.441009368060279">View it on Facebook →</a></p>
+</div>
 </div></section>
 
-<section><div class="wrap"><p class="eyebrow">Latest</p><h2>News &amp; events</h2>
-<div class="hslider" data-slider>
-<div class="slider-head"><span class="slider-hint">Swipe to see more →</span><span class="slider-arrows"><button type="button" data-slide-prev aria-label="Previous news item">‹</button><button type="button" data-slide-next aria-label="Next news item">›</button></span></div>
-<div class="slider-track">
-{newsEvents.map((a:any)=>(<a class="card pair-card card-link" href="/news"><img src={itemPhoto(a)} srcset={webpSrcset(itemPhoto(a)) || undefined} sizes={SIZES.card} width="640" height="512" alt="" loading="lazy" decoding="async"><div class="pad"><span class="tag">{a.date}</span> <span class="tag">{a.category}</span><h3>{a.title}</h3><p>{a.summary}</p></div></a>))}
-</div>
-<div class="slider-dots" role="tablist" aria-label="Choose news item">{newsEvents.map((_:any, i:number)=>(<button type="button" role="tab" aria-label={`News item ${i+1} of ${newsEvents.length}`} aria-current={i===0 ? 'true' : 'false'}></button>))}</div>
-</div><p><a href="/news">All news &amp; events →</a></p></div></section>
+{/* School in numbers */}
+<section><div class="wrap">
+<p class="eyebrow">Our school in numbers</p><h2>Islamia Public School Kuro at a glance</h2>
+<div class="glance-grid">{stats.map((g:any)=>(<div><b>{g.v}</b><span>{g.label}</span></div>))}</div>
+</div></section>
 
-<section class="section-alt"><div class="wrap"><p class="eyebrow">Achievements</p><h2>Recent achievements</h2>
-<div class="hslider" data-slider>
-<div class="slider-head"><span class="slider-hint">Swipe to see more →</span><span class="slider-arrows"><button type="button" data-slide-prev aria-label="Previous achievement">‹</button><button type="button" data-slide-next aria-label="Next achievement">›</button></span></div>
-<div class="slider-track">
-{ach.slice(0,3).map((a:any)=>(<a class="card pair-card card-link" href="/achievements"><img src={itemPhoto(a)} srcset={webpSrcset(itemPhoto(a)) || undefined} sizes={SIZES.card} width="640" height="512" alt="" loading="lazy" decoding="async"><div class="pad"><span class="tag">{a.date}</span> <span class="tag">{a.category}</span><h3>{a.title}</h3><p>{a.summary}</p></div></a>))}
+{/* Principal */}
+<section class="section-alt"><div class="wrap">
+<p class="eyebrow">Welcome</p><h2>Message from the Principal</h2>
+<div class="principal-layout">
+  <div class="principal-photo">
+    <div class="portrait-lg">{princPhoto ? <img src={princPhoto} alt={`Photo of ${princ?.name ?? 'the Principal'}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(princ?.name ?? '')}</span>}</div>
+    <div class="principal-namebar"><h3>{princ?.name ?? 'Arif Hussain'}</h3><p>{princ?.title ?? 'Principal, Islamia Public School Kuro (Reg)'}</p><p>Principal since {s?.principal_since || '2019'}</p></div>
+  </div>
+  <div class="principal-msg">
+    <h3>A welcome from our principal</h3>
+    <blockquote><p>{princ?.message ?? 'Assalam-o-Alaikum and welcome to Islamia Public School Kuro. Our school is a family: small classes, teachers who know every child by name, and parents who walk with us.'}</p></blockquote>
+    <p>— {princ?.name ?? 'Arif Hussain'}, Islamia Public School Kuro (Reg)</p>
+    <p class="motto">“Education for Life”</p>
+    <p><a class="btn" href="/about#principal">Read the full Principal's Message ›</a></p>
+  </div>
 </div>
-<div class="slider-dots" role="tablist" aria-label="Choose achievement">{ach.slice(0,3).map((_:any, i:number)=>(<button type="button" role="tab" aria-label={`Achievement ${i+1} of 3`} aria-current={i===0 ? 'true' : 'false'}></button>))}</div>
-</div><p><a href="/achievements">All achievements, by event →</a></p></div></section>
+</div></section>
 
-<section class="section-band"><div class="wrap" style="text-align:center"><p class="eyebrow" style="color:var(--gold-bright)">Admissions</p><h2>Join Islamia Public School Kuro</h2><p style="max-width:640px;margin-left:auto;margin-right:auto">Nursery to Class 8, English first, in Kuro, Ghanche. Send an enquiry and the school will reply with the next steps.</p><p><a class="btn" href="/contact">Admission enquiry →</a></p></div></section>
+{/* Faculty — BeSchool Teachers pattern: 4 large photos */}
+<section><div class="wrap"><p class="eyebrow">Faculty</p><h2>The teachers behind every child</h2>
+<div class="grid g4">
+{facCurrent.slice(0,4).map((f:any)=>{ const src = photoSrc(f.photo_key); return (
+<article class="bes-person" tabindex="0" data-detail data-detail-img={src} data-detail-title={f.name} data-detail-meta={[f.role, f.subject].filter((v:any)=>v).join(' · ')} data-detail-body={f.bio ?? ''}>
+<div class="portrait-lg">{src ? <img src={src} alt={`Photo of ${f.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(f.name)}</span>}</div>
+<h3>{f.name}</h3><p class="subject">{f.subject ?? f.role ?? ''}</p><p class="bold-line">{f.role ?? ''}</p><p class="grey-line">{firstSentence(f.bio ?? '')}</p>
+</article>); })}
+</div>
+<p><a class="btn" href="/faculty">All faculty, senior and former ›</a></p></div></section>
+
+{/* Founders */}
+<section class="section-alt"><div class="wrap"><p class="eyebrow">Founders</p><h2>The people who founded our school</h2>
+{s?.smc_text ? <p class="lead">{s.smc_text}</p> : null}
+<div class="grid g4">
+{founders.slice(0,4).map((f:any)=>{ const src = photoSrc(f.photo_key ?? f.photo); return (
+<article class="bes-person" tabindex="0" data-detail data-detail-img={src} data-detail-title={f.name} data-detail-meta={f.role ?? ''} data-detail-body={f.story ?? ''}>
+<div class="portrait-lg">{src ? <img src={src} alt={`Photo of ${f.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(f.name)}</span>}</div>
+<h3>{f.name}</h3><p class="subject">{f.role ?? ''}</p><p class="bold-line">{firstSentence(f.story ?? '')}</p>
+</article>); })}
+</div>
+<p><a class="btn" href="/about#founders">Founder details on About IPS ›</a></p></div></section>
+
+{/* Alumni Association */}
+<section class="band-red"><div class="wrap"><p class="eyebrow" style="color:#ffd34d">Alumni Association — in process</p><h2>Bringing every IPS graduate back together</h2>
+<p>The IPS Kuro Alumni Association is being formed. Alumni can register now, and details will follow.</p>
+<p><a class="btn-light" href="/alumni/register">Register as Alumni</a> &nbsp; <a class="btn-ghost-light" href="/alumni">Alumni stories</a></p></div></section>
+
+{/* Achievements */}
+<section><div class="wrap"><p class="eyebrow">Achievements — our students</p><h2>Positions, toppers &amp; prizes</h2>
+<div class="grid g4">
+{achStudent.slice(0,4).map((a:any)=>{ const src = photoSrc(a.photo_key); return (<article class="bes-person" tabindex="0" data-detail data-detail-img={itemPhoto(a)} data-detail-title={a.title} data-detail-meta={`${a.achiever_name ? a.achiever_name + ' · ' : ''}${a.date ?? ''} · ${a.category ?? ''}`} data-detail-body={a.detail || a.summary || ''}><div class="portrait-lg">{src ? <img src={src} alt={`Photo of ${a.achiever_name || 'the achiever'}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(a.achiever_name || a.title)}</span>}</div>{a.achiever_name ? <h3>{a.achiever_name}</h3> : null}<p class="subject">{a.category ?? ''}</p><p class="bold-line">{a.title}</p><p class="grey-line">{firstSentence(a.summary)}</p></article>); })}
+</div>
+<p><a class="btn" href="/achievements">All achievements ›</a></p></div></section>
+
+{/* Alumni success stories */}
+<section class="section-alt"><div class="wrap"><p class="eyebrow">Alumni</p><h2>Our former students, our pride</h2>
+<p>If you are an alumnus, please register — your story could be next.</p>
+<div class="grid g4">
+{alum.slice(0,4).map((a:any)=>{ const src = photoSrc(a.photo_key ?? a.photo); return (
+<article class="bes-person" tabindex="0" data-detail data-detail-img={src} data-detail-title={a.name} data-detail-meta={a.detail ?? ''} data-detail-body={a.story ?? ''}>
+<div class="portrait-lg">{src ? <img src={src} alt={`Photo of ${a.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(a.name)}</span>}</div>
+<h3>{a.name}</h3><p class="subject">{a.detail ?? ''}</p><p class="bold-line">{firstSentence(a.story ?? '')}</p>
+</article>); })}
+</div>
+<p><a class="btn" href="/alumni">All alumni stories ›</a> &nbsp; <a class="btn-gold" href="/alumni/register">Register as an alumnus ›</a></p></div></section>
+
+{/* Alumni abroad */}
+<section><div class="wrap"><p class="eyebrow">Our biggest achievement</p><h2>Alumni in foreign countries</h2>
+<div class="grid g4">
+{abroad.slice(0,4).map((a:any)=>{ const src = photoSrc(a.photo_key ?? a.photo); return (
+<article class="bes-person" tabindex="0" data-detail data-detail-img={src} data-detail-title={a.name} data-detail-meta={`${a.country ?? ''}${a.prestigious_university ? ` · ${a.prestigious_university}` : ''}`} data-detail-body={a.story ?? ''}>
+<div class="portrait-lg">{src ? <img src={src} alt={`Photo of ${a.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(a.name)}</span>}</div>
+<h3>{a.name}</h3><p class="subject">{a.country ?? ''}</p><p class="bold-line">{a.detail ?? ''}</p><p class="grey-line">{a.prestigious_university ?? ''}</p>
+</article>); })}
+</div>
+<p><a class="btn" href="/abroad">All our students abroad ›</a></p></div></section>
+
+{/* Prestigious universities */}
+<section class="section-alt"><div class="wrap"><p class="eyebrow">Alumni</p><h2>Alumni at Pakistan's prestigious universities</h2>
+<div class="grid g4">
+{prestigiousPk.slice(0,4).map((a:any)=>{ const src = photoSrc(a.photo_key ?? a.photo); return (
+<article class="bes-person" tabindex="0" data-detail data-detail-img={src} data-detail-title={a.name} data-detail-meta={`${a.prestigious_university ?? ''}${a.country ? ` · ${a.country}` : ''}`} data-detail-body={a.story ?? ''}>
+<div class="portrait-lg">{src ? <img src={src} alt={`Photo of ${a.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(a.name)}</span>}</div>
+<h3>{a.name}</h3><p class="subject">{a.prestigious_university ?? ''}</p><p class="bold-line">{a.detail ?? ''}</p>
+</article>); })}
+</div>
+<p><a class="btn" href="/alumni#prestigious">All alumni at prestigious universities ›</a></p></div></section>
+
+{/* Admissions CTA */}
+<section><div class="wrap" style="text-align:center"><p class="eyebrow">Admissions</p><h2>Give your child a strong start, close to home</h2><p>Nursery to Class 8 — admission details on the Admissions page.</p><p><a class="btn" href="/admissions">Admissions ›</a></p></div></section>
 </Layout>

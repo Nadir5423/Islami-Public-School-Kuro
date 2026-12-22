@@ -1,0 +1,10 @@
+---
+/* Same design as the home hero: text left, rotating photos on a green shape. */
+import Deck from './Deck.astro';
+const { title, eyebrow = '', photo = '/images/assembly.webp', photoAlt = '' } = Astro.props;
+const first = photo.split('/').pop().replace(/(-hero)?\.webp$/, '') + '-card';
+---
+<section class="bes-hero page-hero"><div class="wrap">
+<div class="bes-hero-text">{eyebrow && <p class="eyebrow">{eyebrow}</p>}<h1>{title}</h1><slot /></div>
+<Deck first={first} alt={photoAlt || title} />
+</div></section>

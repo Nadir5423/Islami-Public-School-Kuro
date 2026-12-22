@@ -1,0 +1,38 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Banner from '../../components/Banner.astro';
+const ref = Astro.url.searchParams.get('ref');
+const err = Astro.url.searchParams.get('error');
+const badFields: string[] = (Astro.url.searchParams.get('fields') || '').split(',').filter(Boolean);
+const fieldLabels: Record<string, string> = { name: 'Full name', batch: 'Batch / years at IPS Kuro', last_class: 'Last class attended', qualification: 'Current qualification', current_work: 'Current job / study', phone: 'Phone number', story: 'Short success story' };
+---
+<Layout title="Alumni Registration">
+<Banner title="Alumni Registration" photo="/images/assembly-hero.webp" photoAlt="Alumni Registration — Islamia Public School Kuro" overlap="/images/assembly.webp" overlapAlt="Alumni Registration — Islamia Public School Kuro" />
+<section><div class="wrap">
+<p class="lead">Are you a former student of Islamia Public School Kuro? Register here with your qualifications and information. The school will check your registration before it appears on the website — <b>it is not published automatically</b>.</p>
+{ref && <p class="confirm"><b>Registration received.</b> Your reference number is <b>{ref}</b>. Please keep it. The school will check your details and, if approved, add your story to the Alumni page.</p>}
+{err && <div class="form-errors" role="alert"><p><b>There was a problem:</b> {err}</p>{badFields.length > 0 && <ul>{badFields.map((f: string) => <li>Please fix: {fieldLabels[f] ?? f}</li>)}</ul>}</div>}
+<form method="post" action="/api/alumni-register" id="alumni-register-form" novalidate>
+<div class="form-errors" id="form-errors" role="alert" hidden><p><b>Please fix the following before sending:</b></p><ul id="form-errors-list"></ul></div>
+<label for="reg-name">Full name *</label><input id="reg-name" name="name" required autocomplete="name" aria-describedby="err-name" aria-invalid={badFields.includes('name') ? 'true' : undefined}>
+<p class="field-error" id="err-name" hidden={!badFields.includes('name')}>Please enter your full name — at least 2 characters.</p>
+<label for="reg-batch">Batch / years at IPS Kuro *</label><input id="reg-batch" name="batch" required placeholder="e.g. 2015–2020" aria-describedby="err-batch" aria-invalid={badFields.includes('batch') ? 'true' : undefined}>
+<p class="field-error" id="err-batch" hidden={!badFields.includes('batch')}>Please enter your batch or years at the school.</p>
+<label for="reg-last-class">Last class attended *</label><input id="reg-last-class" name="last_class" required placeholder="e.g. Class 8" aria-describedby="err-last-class" aria-invalid={badFields.includes('last_class') ? 'true' : undefined}>
+<p class="field-error" id="err-last-class" hidden={!badFields.includes('last_class')}>Please enter the last class you attended.</p>
+<label for="reg-qualification">Current qualification *</label><input id="reg-qualification" name="qualification" required placeholder="e.g. LLB, MBBS, BSc" aria-describedby="err-qualification" aria-invalid={badFields.includes('qualification') ? 'true' : undefined}>
+<p class="field-error" id="err-qualification" hidden={!badFields.includes('qualification')}>Please enter your current qualification.</p>
+<label for="reg-work">Current job / study *</label><input id="reg-work" name="current_work" required placeholder="e.g. Teacher, studying MBBS" aria-describedby="err-work" aria-invalid={badFields.includes('current_work') ? 'true' : undefined}>
+<p class="field-error" id="err-work" hidden={!badFields.includes('current_work')}>Please enter your current job or study.</p>
+<label for="reg-country">Country — if you are studying or working abroad</label><input id="reg-country" name="country" placeholder="e.g. United Kingdom — leave empty if in Pakistan" autocomplete="country-name">
+<label for="reg-phone">Phone number</label><input id="reg-phone" name="phone" type="tel" autocomplete="tel" aria-describedby="err-phone" aria-invalid={badFields.includes('phone') ? 'true' : undefined}>
+<p class="field-error" id="err-phone" hidden={!badFields.includes('phone')}>Please enter a phone number — between 7 and 20 characters.</p>
+<label for="reg-email">Email</label><input id="reg-email" name="email" type="email" autocomplete="email">
+<label for="reg-story">Short success story (optional, up to 500 characters)</label><textarea id="reg-story" name="story" rows="4" maxlength="500" aria-describedby="err-story" aria-invalid={badFields.includes('story') ? 'true' : undefined}></textarea>
+<p class="field-error" id="err-story" hidden={!badFields.includes('story')}>Please keep your story to 500 characters or fewer.</p>
+<p class="note">Photo: you do not need to upload one here. If you have a photo, the school can add it later. Your phone and email are only for the school to check your registration — they are not shown on the public website.</p>
+<button class="btn" type="submit">Register as an alumnus</button>
+</form>
+<p><a href="/alumni">Back to Alumni stories →</a></p>
+</div></section>
+</Layout>

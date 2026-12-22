@@ -1,19 +1,52 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Banner from '../components/Banner.astro';
 import { getEnv, getList, schema } from '../lib/db';
-import { photoSrc, webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+import { photoSrc } from '../lib/media';
 import * as seed from '../lib/seed-data';
 const env = getEnv(Astro.locals);
 const items: any[] = (await getList(env, schema.alumni, seed.ALUMNI)).filter((x:any)=>x.published!==0);
+const confirmed = (v: any) => v !== undefined && v !== null && String(v).trim() !== '' && String(v).trim() !== 'Coming soon';
+// Alumni at prestigious universities: only alumni the school has
+// confirmed as studying at a named prestigious university appear here.
+const prestigious: any[] = items.filter((a:any)=>confirmed(a.prestigious_university));
+const abroad: any[] = items.filter((a:any)=>Number(a.studying_abroad) === 1);
+const jobs: any[] = items.filter((a:any)=>Number(a.studying_abroad) !== 1 && !confirmed(a.prestigious_university));
+// Alumni statistics — counted from the alumni actually listed on this
+// site, never invented totals.
+const alumStats = [
+  { v: String(items.length), label: 'Alumni listed' },
+  { v: String(abroad.length), label: 'Studying abroad' },
+  { v: String(prestigious.length), label: 'At prestigious universities' },
+  { v: String(jobs.length), label: 'In jobs & professions' },
+];
 const initials = (n: string) => (n || 'IPS').split(/\s+/).filter((w: string) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w: string) => w[0].toUpperCase()).join('') || 'IPS';
 ---
 <Layout title="Alumni">
-<section><div class="wrap"><p class="eyebrow">Alumni Success Stories</p><h1 class="page-title">Alumni success stories</h1>
-<figure class="banner"><picture><source srcset={webpSrcset('/images/ground.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/ground-640.jpg" srcset={jpgSrcset('/images/ground.jpg')} sizes={SIZES.banner} alt="School ground at Islamia Public School Kuro" width="960" height="768" fetchpriority="high" decoding="async"></picture><figcaption>The school ground at Islamia Public School Kuro.</figcaption></figure>
-<p class="lead">Former students of Islamia Public School Kuro — what they went on to do. Tap any card to open the full story.</p>
-<div class="grid g3">
-{items.map((i:any)=>{ const src = photoSrc(i.photo_key ?? i.photo); return (<article class="card" tabindex="0" data-detail data-detail-img={src} data-detail-title={i.name} data-detail-meta={i.detail ?? ''} data-detail-body={i.story ?? ''}><div class="pad"><div class="person"><div class="portrait">{src ? <img src={src} alt={`Photo of ${i.name}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(i.name)}</span>}</div><div>{i.date && <span class="tag">{i.date}</span>} {i.category && <span class="tag">{i.category}</span>}<h3>{i.title || i.name}</h3><p>{i.detail ? <b>{i.detail}<br></b> : ''}</p></div></div><p>{i.summary || i.story || ''}</p><p class="small">Tap the card for the full story →</p></div></article>); })}
+<Banner title="Alumni" photo="/images/assembly-hero.webp" photoAlt="Alumni — Islamia Public School Kuro" overlap="/images/assembly.webp" overlapAlt="Alumni — Islamia Public School Kuro" />
+<section><div class="wrap">
+<p class="lead">Former students of Islamia Public School Kuro — what they went on to do. </p>
+<p><a class="btn" href="/alumni/register">Register as an alumnus →</a> &nbsp; <a href="#prestigious">Alumni at prestigious universities →</a> &nbsp; <a href="/abroad">Our students abroad →</a></p>
+<p class="small">If you are an alumnus, please register with your qualifications and information.</p>
+<div class="glance-grid six">{alumStats.map((g:any)=>(<div><b>{g.v}</b><span>{g.label}</span></div>))}</div>
+<p class="small">Counts are from the alumni listed on this page only.</p>
+<div class="grid g4">
+{items.map((i:any)=>{ const src = photoSrc(i.photo_key ?? i.photo); return (<article class="card person-card" tabindex="0" data-detail data-detail-img={src} data-detail-title={i.name} data-detail-meta={i.detail ?? ''} data-detail-body={i.story ?? ''}><div class="pad person-mini"><div class="portrait">{src ? <img src={src} alt={`Photo of ${i.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(i.name)}</span>}</div>{i.date && <span class="tag">{i.date}</span>} {i.category && <span class="tag">{i.category}</span>}<h3>{i.title || i.name}</h3>{i.detail ? <p><b>{i.detail}</b></p> : null}<p>{i.summary || i.story || ''}</p></div></article>); })}
 </div>
-<p class="confirm">Alumni stories: TO CONFIRM with the school.</p>
+</div></section>
+
+<section class="section-alt" id="prestigious"><div class="wrap"><p class="eyebrow">Alumni</p><h2>Alumni at prestigious universities</h2>
+<p class="lead">Former students of Islamia Public School Kuro who are now studying at prestigious universities.</p>
+{prestigious.length === 0 ? <div class="grid g4 grid-center"><article class="card person-card"><div class="pad person-mini"><div class="portrait"><span class="mono" aria-hidden="true">IPS</span></div><h3>Coming soon</h3><p>Alumni studying at prestigious universities will be listed here — More names will be added here as the school confirms them.</p></div></article></div> : <div class="grid g4">
+{prestigious.map((i:any)=>{ const src = photoSrc(i.photo_key ?? i.photo); return (<article class="card person-card" tabindex="0" data-detail data-detail-img={src} data-detail-title={i.name} data-detail-meta={`${i.prestigious_university ?? ''}${i.country ? ` · ${i.country}` : ''}`} data-detail-body={i.story ?? ''}><div class="pad person-mini"><div class="portrait">{src ? <img src={src} alt={`Photo of ${i.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(i.name)}</span>}</div>{i.country && <span class="tag">{i.country}</span>}<h3>{i.name}</h3><p><b>{i.prestigious_university}</b></p>{i.detail ? <p>{i.detail}</p> : ''}</div></article>); })}
+</div>}
+<p><a href="/abroad">Our students abroad →</a> &nbsp; <a href="/alumni/register">Are you studying at a prestigious university? Register →</a></p>
+</div></section>
+
+<section id="abroad"><div class="wrap"><p class="eyebrow">Our biggest achievement</p><h2>Our students abroad</h2>
+{abroad.length === 0 ? <div class="grid g4 grid-center"><article class="card person-card"><div class="pad person-mini"><div class="portrait"><span class="mono" aria-hidden="true">IPS</span></div><h3>Coming soon</h3><p>Our students studying abroad will be listed here — More names will be added here as the school confirms them.</p></div></article></div> : <div class="grid g4">
+{abroad.map((i:any)=>{ const src = photoSrc(i.photo_key ?? i.photo); return (<article class="card person-card" tabindex="0" data-detail data-detail-img={src} data-detail-title={i.name} data-detail-meta={`${i.country ?? ''}${confirmed(i.prestigious_university) ? ` · ${i.prestigious_university}` : ''}`} data-detail-body={i.story ?? ''}><div class="pad person-mini"><div class="portrait">{src ? <img src={src} alt={`Photo of ${i.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(i.name)}</span>}</div><h3>{i.name}</h3>{i.detail ? <p><b>{i.detail}</b></p> : null}{i.country ? <p>{i.country}</p> : null}{confirmed(i.prestigious_university) ? <p>{i.prestigious_university}</p> : null}</div></article>); })}
+</div>}
+<p><a href="/abroad">All our students abroad →</a></p>
 </div></section>
 </Layout>

@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Banner from '../components/Banner.astro';
+import { getEnv, getList, schema } from '../lib/db';
+import * as seed from '../lib/seed-data';
+const env = getEnv(Astro.locals);
+const books: any[] = (await getList(env, schema.books, seed.BOOKS)).filter((x:any)=>x.published!==0);
+const levels = [...new Set(books.map((b:any)=>b.class_level))];
+---
+<Layout title="Books &amp; syllabus">
+<Banner title="Books & Syllabus" photo="/images/classroom-hero.webp" photoAlt="Books & Syllabus — Islamia Public School Kuro" overlap="/images/classroom.webp" overlapAlt="Books & Syllabus — Islamia Public School Kuro" />
+<section><div class="wrap">
+<p class="lead">The books for each class — so parents can buy them directly, without needing to contact the school. Sample prices.</p></div></section>
+<section><div class="wrap">
+{books.length === 0 ? <p>More books will be added here as the school confirms the list.</p> : levels.map((lv:any)=>(<><h2>{lv}</h2><div class="grid g3">{books.filter((b:any)=>b.class_level===lv).map((b:any)=>(<article class="card"><div class="pad"><h3>{b.book_title}</h3>{b.subject ? <p><b>{b.subject}</b></p> : null}{b.author_publisher ? <p>{b.author_publisher}</p> : null}{b.price ? <p>Price: {b.price}</p> : null}</div></article>))}</div></>))}
+<p><a href="/academics">Back to Academics →</a> &nbsp; <a href="/admissions">Admissions →</a></p>
+</div></section>
+</Layout>

@@ -24,7 +24,7 @@ export function photoSrc(p: any): string {
 // a 360px phone displays these images at ~330-480px wide, so the 480w
 // file (15-33 KB) is enough. Browsers that do not understand srcset fall
 // back to the plain src, so nothing breaks.
-const RESPONSIVE = new Set(['assembly', 'assembly-close', 'classroom', 'computer-lab', 'ground']);
+const RESPONSIVE = new Set(['assembly', 'assembly-close', 'classroom', 'computer-lab', 'ground', 'assembly-hero', 'assembly-card', 'classroom-hero', 'classroom-card', 'computer-lab-hero', 'computer-lab-card', 'ground-hero', 'ground-card']);
 function responsiveBase(p: string): string | null {
   const m = String(p || '').match(/^\/images\/([a-z0-9-]+)\.(webp|jpe?g)$/i);
   return m && RESPONSIVE.has(m[1]) ? m[1] : null;

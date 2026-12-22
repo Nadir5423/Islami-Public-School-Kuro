@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Banner from '../components/Banner.astro';
 import { getEnv, getList, getPrincipal, getHistory, getSettings, schema } from '../lib/db';
-import { photoSrc, webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+import { photoSrc, webpSrcset, SIZES } from '../lib/media';
 import * as seed from '../lib/seed-data';
 const env = getEnv(Astro.locals);
 const princ: any = await getPrincipal(env);
@@ -10,28 +11,94 @@ const hist: any = await getHistory(env);
 const founders: any[] = (await getList(env, schema.founders, seed.FOUNDERS)).filter((x:any)=>x.published!==0);
 const initials = (n: string) => (n || 'IPS').split(/\s+/).filter((w: string) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w: string) => w[0].toUpperCase()).join('') || 'IPS';
 const princPhoto = photoSrc(princ?.photo_key ?? princ?.photo);
+const firstSentence = (t: string) => { const s2 = String(t || '').trim(); const m = s2.match(/^[^.!?]+[.!?]/); return m ? m[0] : s2; };
 ---
-<Layout title="About IPS">
-<section><div class="wrap"><p class="eyebrow">About IPS</p><h1 class="page-title">Our story</h1>
-<figure class="banner"><picture><source srcset={webpSrcset('/images/classroom.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/classroom-640.jpg" srcset={jpgSrcset('/images/classroom.jpg')} sizes={SIZES.banner} alt="A classroom at Islamia Public School Kuro" width="896" height="717" fetchpriority="high" decoding="async"></picture><figcaption>A classroom at Islamia Public School Kuro.</figcaption></figure>
-<p class="lead">{hist.summary}</p>
-<p class="confirm">Founding year: {s?.founding_year ?? 'TO CONFIRM'}</p>
-<p><a class="btn navy" href="/history">Read the full history blog →</a></p></div></section>
-<section class="section-alt" id="principal"><div class="wrap"><p class="eyebrow">Principal's message</p><h2>From the Principal</h2>
-<div class="person">
-  <div class="portrait">{princPhoto ? <img src={princPhoto} alt={`Photo of ${princ?.name ?? 'the Principal'}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(princ?.name ?? '')}</span>}</div>
-  <div>
-    <blockquote><p>{princ?.message}</p><footer>— {princ?.name} · {princ?.title}</footer></blockquote>
-      </div>
+<Layout title="About us">
+<Banner title="About us" photo="/images/assembly-hero.webp" photoAlt="Morning assembly at Islamia Public School Kuro" overlap="/images/classroom.webp" overlapAlt="Children learning together at Islamia Public School Kuro" />
+
+{/* History of our school — two text columns */}
+<section><div class="wrap">
+<p class="eyebrow">History of our school</p><h2>History of our school</h2>
+<div class="split" style="align-items:start">
+<div>
+<p><b>{hist.summary ?? 'Islamia Public School Kuro (Reg) is a community school in Kuro, Tehsil Daghoni, District Ghanche, Gilgit-Baltistan, founded in 1998 and serving children from Nursery to Class 8.'}</b></p>
+<p>{hist.full ?? 'Islamia Public School Kuro began in 1998 as Tameer-e-Millat Public School Kuro, in two rented rooms with 23 children and two teachers. The people of Kuro village gave land, raised funds and built the first classrooms with their own hands.'}</p>
+</div>
+<div>
+<p><b>In 2010 the school was renamed Islamia Public School Kuro (Reg).</b></p>
+<p><a class="btn" href="/history">Read the full history ›</a></p>
+</div>
 </div>
 </div></section>
-<section id="vision"><div class="wrap"><p class="eyebrow">Vision &amp; Mission</p><h2>Education for Life</h2>
+
+{/* Red band: 1998 — photo left, year text right */}
+<section class="band-red"><div class="wrap"><div class="split">
+<figure><img src="/images/ground.webp" srcset={webpSrcset('/images/ground.webp')} sizes={SIZES.card} alt="Children on the school ground at Islamia Public School Kuro" width="896" height="717" loading="lazy" decoding="async"></figure>
+<div>
+<p class="eyebrow" style="color:#ffd34d">Our beginning</p><h2>1998. It was a great year</h2>
+<p><b>1998 — the year Islamia Public School Kuro began, as Tameer-e-Millat Public School Kuro.</b></p>
+<p>Two rented rooms, 23 children and two teachers — and a village that gave land, raised funds and built the first classrooms with its own hands.</p>
+</div>
+</div></div></section>
+
+{/* Two columns */}
+<section><div class="wrap"><div class="split" style="align-items:start">
+<div>
+<p class="eyebrow">Experience</p><h2>28 years of experience</h2>
+<p><b>Twenty-eight years of teaching children in Kuro — from Nursery to Class 8.</b></p>
+<p>Generations of children have passed through these classrooms. Many are now teachers, advocates and government officers, and students at universities in Pakistan and abroad.</p>
+</div>
+<div>
+<p class="eyebrow">Today</p><h2>New school, same promise</h2>
+<p><b>A computer laboratory, morning assembly, annual functions — and the same promise.</b></p>
+<p>Small classes, teachers who know every child by name, and parents who walk with us. Founded 1998 — a community school in Kuro.</p>
+</div>
+</div></div></section>
+
+{/* Lessons */}
+<section class="section-alt"><div class="wrap">
+<div class="lessons">
+<div class="lessons-panel"><h2>Lessons</h2><p>Our teachers develop children's skills.</p><img src="/images/computer-lab.webp" srcset={webpSrcset('/images/computer-lab.webp')} sizes={SIZES.card} alt="Computer laboratory at Islamia Public School Kuro" width="640" height="800" loading="lazy" decoding="async"></div>
+<div class="lessons-grid">
+<div class="lesson-item"><span class="lesson-icon">S</span><p>Sport lessons</p></div>
+<div class="lesson-item"><span class="lesson-icon">D</span><p>Drawing lessons</p></div>
+<div class="lesson-item"><span class="lesson-icon">M</span><p>Music lessons</p></div>
+<div class="lesson-item"><span class="lesson-icon">H</span><p>History lessons</p></div>
+<div class="lesson-item"><span class="lesson-icon">N</span><p>Nature lessons</p></div>
+<div class="lesson-item"><span class="lesson-icon">M</span><p>Math lessons</p></div>
+<p style="grid-column:1/-1">English, Urdu, mathematics, science, Islamiat and computer studies — from Nursery to Class 8.</p>
+<p style="grid-column:1/-1"><a class="btn" href="/academics">Learn more ›</a></p>
+</div>
+</div>
+</div></section>
+
+{/* Principal */}
+<section id="principal"><div class="wrap"><p class="eyebrow">Principal's message</p><h2>From the Principal</h2>
+<div class="principal-layout">
+  <div class="principal-photo">
+    <div class="portrait-lg">{princPhoto ? <img src={princPhoto} alt={`Photo of ${princ?.name ?? 'the Principal'}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(princ?.name ?? '')}</span>}</div>
+    <div class="principal-namebar"><h3>{princ?.name ?? 'Arif Hussain'}</h3><p>{princ?.title ?? 'Principal, Islamia Public School Kuro (Reg)'}</p><p>Principal since {s?.principal_since || '2019'}</p></div>
+  </div>
+  <div class="principal-msg">
+    <h3>A welcome from our principal</h3>
+    <blockquote><p>{princ?.message ?? 'Assalam-o-Alaikum and welcome to Islamia Public School Kuro. Our school is a family: small classes, teachers who know every child by name, and parents who walk with us.'}</p></blockquote>
+    <p>— {princ?.name ?? 'Arif Hussain'}, Islamia Public School Kuro (Reg)</p>
+    <p class="motto">“Education for Life”</p>
+  </div>
+</div>
+</div></section>
+
+{/* Vision & Mission */}
+<section class="section-alt" id="vision"><div class="wrap"><p class="eyebrow">Vision &amp; Mission</p><h2>Education for Life</h2>
 <p class="lead">Motto (from the logo): <b>{s?.motto ?? 'EDUCATION FOR LIFE'}</b></p>
-<h3>Vision</h3><p>{s?.vision_text ?? 'TO CONFIRM'}</p>
-<h3>Mission</h3><p>{s?.mission_text ?? 'TO CONFIRM'}</p>
+<h3>Vision</h3><p>{s?.vision_text ?? 'A school where every child in Kuro learns with confidence, character and curiosity — and goes on to serve their family, their village and Pakistan.'}</p>
+<h3>Mission</h3><p>{s?.mission_text ?? 'To give children from Nursery to Class 8 a strong foundation in English, Urdu, mathematics, science and Islamic values, with caring teachers, a computer laboratory and a safe, happy school.'}</p>
 <p>Values: care for every child, moral and Islamic values, Balti culture, practical computer skills, and open dialogue with parents.</p></div></section>
-<section class="section-alt" id="founders"><div class="wrap"><p class="eyebrow">Founding members</p><h2>Founders</h2><div class="grid g3">
-{founders.map((f:any)=>{ const src = photoSrc(f.photo_key ?? f.photo); return (<article class="card" tabindex="0" data-detail data-detail-img={src} data-detail-title={f.name} data-detail-meta={f.role ?? ''} data-detail-body={f.story ?? ''}><div class="pad"><div class="person"><div class="portrait">{src ? <img src={src} alt={`Photo of ${f.name}`} loading="lazy" decoding="async" width="128" height="128"> : <span class="mono" aria-hidden="true">{initials(f.name)}</span>}</div><div><h3>{f.name}</h3><p><b>{f.role}</b></p></div></div><p>{f.story}</p><p class="small">Tap the card for the full detail →</p></div></article>); })}
-</div><p class="confirm">Founders: TO CONFIRM.</p>
-<p>Meet the teachers — <a href="/faculty">see the Faculty page →</a></p></div></section>
+
+{/* Founders */}
+<section id="founders"><div class="wrap"><p class="eyebrow">Founding members</p><h2>Founded by the community — SMC &amp; founders</h2>
+{s?.smc_text ? <p class="lead">{s.smc_text}</p> : null}
+<div class="grid g4">
+{founders.map((f:any)=>{ const src = photoSrc(f.photo_key ?? f.photo); return (<article class="bes-person" tabindex="0" data-detail data-detail-img={src} data-detail-title={f.name} data-detail-meta={f.role ?? ''} data-detail-body={f.story ?? ''}><div class="portrait-lg">{src ? <img src={src} alt={`Photo of ${f.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(f.name)}</span>}</div><h3>{f.name}</h3><p class="subject">{f.role ?? ''}</p><p class="bold-line">{firstSentence(f.story ?? '')}</p></article>); })}
+</div><p>Meet the teachers — <a class="btn" href="/faculty">See the Faculty page ›</a></p></div></section>
 </Layout>

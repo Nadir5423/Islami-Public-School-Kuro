@@ -1,25 +1,16 @@
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "islami-public-school-kuro",
-	"compatibility_date": "2026-12-17",
-	"compatibility_flags": [
-		"nodejs_compat"
-	],
-	"workers_dev": true,
-	"main": "./dist/_worker.js/index.js",
-	"assets": {
-		"binding": "ASSETS",
-		"directory": "./dist"
-	},
-	"observability": {
-		"enabled": true
-	},
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_name": "ips-kuro-db",
-			"database_id": "a63837f7-b80a-4d9f-9d58-254328e77d6a",
-			"migrations_dir": "db/migrations"
-		}
-	]
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "islami-public-school-kuro",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "main": "./dist/_worker.js/index.js",
+  "assets": { "binding": "ASSETS", "directory": "./dist" },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ips-kuro-db", "database_id": "a63837f7-b80a-4d9f-9d58-254328e77d6a", "migrations_dir": "db/migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "ips-kuro-media" }
+  ]
 }

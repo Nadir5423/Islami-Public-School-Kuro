@@ -17,15 +17,15 @@
     });
   }
 
-  /* Hero slideshow: 5 real campus photos, swap every 2000 ms.
-     Pauses on hover/focus, on the Pause button, and when the user prefers
-     reduced motion. Dots move manually and restart the timer. */
+  /* Hero slideshow: 5 real campus photos, swap every 3000 ms.
+     Pauses on hover/focus and when the user prefers reduced motion.
+     The thin dashed bars move manually and restart the timer.
+     No Prev/Next buttons, no dots, no Play/Pause button. */
   var hero = document.querySelector(".hero-slides");
   if (hero) {
     var slides = Array.prototype.slice.call(hero.querySelectorAll(".slide"));
-    var dots = Array.prototype.slice.call(document.querySelectorAll(".dots button"));
-    var pauseBtn = document.getElementById("hero-pause"),
-      idx = 0, timer = null, paused = false;
+    var dots = Array.prototype.slice.call(document.querySelectorAll(".hero-bars button"));
+    var idx = 0, timer = null, paused = false;
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     /* Low bandwidth: slides 2-5 are never downloaded on first paint —
        their src/srcset live in data-* attributes (see index.astro) and are
@@ -64,20 +64,16 @@
          update it here from the slide's (hidden) figcaption. */
       var cap = document.getElementById("hero-caption");
       if (cap) { var fc = slides[idx].querySelector("figcaption"); if (fc) cap.textContent = fc.textContent; }
+      var cnt = document.getElementById("hero-count");
+      if (cnt) cnt.textContent = (idx + 1) + " / " + slides.length;
     }
     function start() {
       if (paused || reduced || slides.length < 2) return;
       stop();
-      timer = setInterval(function () { show(idx + 1); }, 2000);
+      timer = setInterval(function () { show(idx + 1); }, 3000);
     }
     function stop() { if (timer) { clearInterval(timer); timer = null; } }
-    function setPaused(p) {
-      paused = p;
-      if (pauseBtn) pauseBtn.textContent = p ? "Play slideshow" : "Pause slideshow";
-      if (p) stop(); else start();
-    }
     dots.forEach(function (d, i) { d.addEventListener("click", function () { show(i); start(); }); });
-    if (pauseBtn) pauseBtn.addEventListener("click", function () { setPaused(!paused); });
     var heroEl = hero.closest(".hero");
     if (heroEl) {
       heroEl.addEventListener("mouseenter", stop);
@@ -86,56 +82,8 @@
       heroEl.addEventListener("focusout", start);
     }
     show(0);
-    if (paused && pauseBtn) pauseBtn.textContent = "Play slideshow";
     start();
   }
-
-  // Home sliders: alumni / founders / faculty / campus / news / achievements.
-  // Horizontal scroll-snap track — swipe on touch, arrows and dots move one
-  // card, auto-advance every 3.5s (pauses on hover/focus/touch and for
-  // reduced motion). Loops back to the start at the end.
-  document.querySelectorAll("[data-slider]").forEach(function (root) {
-    var track = root.querySelector(".slider-track");
-    if (!track || !track.children.length) return;
-    var cards = Array.prototype.slice.call(track.children);
-    var dots = Array.prototype.slice.call(root.querySelectorAll(".slider-dots button"));
-    var prevBtn = root.querySelector("[data-slide-prev]"),
-      nextBtn = root.querySelector("[data-slide-next]");
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var timer = null;
-    function cardW() {
-      var c = cards[0]; if (!c) return 300;
-      return c.getBoundingClientRect().width + 16; // card + 1rem gap
-    }
-    function maxScroll() { return Math.max(0, track.scrollWidth - track.clientWidth); }
-    function updateDots() {
-      var i = Math.round(track.scrollLeft / cardW());
-      dots.forEach(function (d, j) { d.setAttribute("aria-current", j === i ? "true" : "false"); });
-    }
-    function go(dir) {
-      if (dir > 0 && track.scrollLeft >= maxScroll() - 4) track.scrollTo({ left: 0, behavior: "smooth" });
-      else track.scrollBy({ left: dir * cardW(), behavior: "smooth" });
-    }
-    function start() {
-      if (reduced || cards.length < 2 || maxScroll() <= 0) return;
-      stop();
-      timer = setInterval(function () { go(1); }, 3500);
-    }
-    function stop() { if (timer) { clearInterval(timer); timer = null; } }
-    dots.forEach(function (d, i) {
-      d.addEventListener("click", function () { track.scrollTo({ left: i * cardW(), behavior: "smooth" }); start(); });
-    });
-    if (prevBtn) prevBtn.addEventListener("click", function () { go(-1); start(); });
-    if (nextBtn) nextBtn.addEventListener("click", function () { go(1); start(); });
-    track.addEventListener("scroll", updateDots, { passive: true });
-    root.addEventListener("mouseenter", stop);
-    root.addEventListener("mouseleave", start);
-    root.addEventListener("focusin", stop);
-    root.addEventListener("focusout", start);
-    root.addEventListener("touchstart", stop, { passive: true });
-    root.addEventListener("touchend", start, { passive: true });
-    start();
-  });
 
   // Lightbox: any [data-lightbox] button opens the shared <dialog> with the
   // full-size photo (object-fit:contain), so the whole image is visible.
@@ -174,6 +122,9 @@
     document.addEventListener("click", function (e) {
       var t = e.target.closest("[data-detail]");
       if (!t || e.target.closest("[data-lightbox]")) return;
+      /* The Read more button lives inside the card: it must only expand
+         the text, never open the detail dialog on top of it. */
+      if (e.target.closest("[data-readmore]")) return;
       var img = t.getAttribute("data-detail-img") || "";
       var title = t.getAttribute("data-detail-title") || "";
       var meta = t.getAttribute("data-detail-meta") || "";
@@ -197,6 +148,79 @@
     });
     var dClose = document.getElementById("detail-close");
     if (dClose) dClose.addEventListener("click", function () { det.close(); });
+  }
+
+  // Read more / Read less: cards on /news and /achievements show a 2-line
+  // preview; the button expands the full description in place.
+  document.querySelectorAll("[data-readmore]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var card = btn.closest("[data-readmore-card]");
+      var txt = card && card.querySelector(".clamp-2");
+      if (!txt) return;
+      var open = txt.classList.toggle("expanded");
+      btn.textContent = open ? "Read less" : "Read more";
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+  // A card opened from the home page (/news#a-3, /achievements#ach-2) is
+  // highlighted briefly so it is easy to spot.
+  if (location.hash) {
+    var target = document.getElementById(location.hash.slice(1));
+    if (target) {
+      target.classList.add("anchor-highlight");
+      target.scrollIntoView({ block: "center" });
+      setTimeout(function () { target.classList.remove("anchor-highlight"); }, 4000);
+    }
+  }
+
+  // Alumni registration form: same rules as the server (name/batch/
+  // last class/qualification/current work required; phone 7-20 if given;
+  // story max 500). Nothing is posted until every field passes.
+  var reg = document.getElementById("alumni-register-form");
+  if (reg) {
+    var rErrBox = document.getElementById("form-errors"),
+      rErrList = document.getElementById("form-errors-list");
+    var rChecks = [
+      { id: "reg-name", err: "err-name", label: "Full name", ok: function (v) { return v.length >= 2 && v.length <= 100; } },
+      { id: "reg-batch", err: "err-batch", label: "Batch / years at IPS Kuro", ok: function (v) { return v.length >= 2 && v.length <= 50; } },
+      { id: "reg-last-class", err: "err-last-class", label: "Last class attended", ok: function (v) { return v.length >= 1 && v.length <= 50; } },
+      { id: "reg-qualification", err: "err-qualification", label: "Current qualification", ok: function (v) { return v.length >= 2 && v.length <= 100; } },
+      { id: "reg-work", err: "err-work", label: "Current job / study", ok: function (v) { return v.length >= 2 && v.length <= 100; } },
+      { id: "reg-phone", err: "err-phone", label: "Phone number", ok: function (v) { return !v || (v.length >= 7 && v.length <= 20); } },
+      { id: "reg-story", err: "err-story", label: "Short success story", ok: function (v) { return v.length <= 500; } }
+    ];
+    function rSetErr(c, bad) {
+      var input = document.getElementById(c.id), msg = document.getElementById(c.err);
+      if (input) input.setAttribute("aria-invalid", bad ? "true" : "false");
+      if (msg) msg.hidden = !bad;
+    }
+    reg.addEventListener("submit", function (e) {
+      var bad = [];
+      rChecks.forEach(function (c) {
+        var input = document.getElementById(c.id);
+        var isBad = !input || !c.ok(input.value.trim());
+        rSetErr(c, isBad);
+        if (isBad) bad.push(c);
+      });
+      if (!bad.length) return;
+      e.preventDefault();
+      if (rErrBox && rErrList) {
+        rErrList.innerHTML = "";
+        bad.forEach(function (c) {
+          var li = document.createElement("li");
+          li.textContent = "Please fix: " + c.label;
+          rErrList.appendChild(li);
+        });
+        rErrBox.hidden = false;
+        rErrBox.scrollIntoView({ block: "nearest" });
+      }
+      var first = document.getElementById(bad[0].id);
+      if (first) first.focus();
+    });
+    rChecks.forEach(function (c) {
+      var input = document.getElementById(c.id);
+      if (input) input.addEventListener("input", function () { rSetErr(c, false); });
+    });
   }
 
   // Contact form: check on the page BEFORE posting, with the same rules

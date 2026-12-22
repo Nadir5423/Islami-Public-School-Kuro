@@ -2,12 +2,13 @@ import type { APIRoute } from 'astro';
 import { getDb, getEnv, schema } from '../../lib/db';
 export const POST: APIRoute = async ({ request, locals }) => {
   const env = getEnv(locals);
-  const form = await request.formData();
-  const name = String(form.get('name') || '').trim();
-  const phone = String(form.get('phone') || '').trim();
-  const child_name = String(form.get('child_name') || '').trim();
-  const grade = String(form.get('grade') || '').trim();
-  const message = String(form.get('message') || '').trim();
+  const form = await request.formData().catch(() => new FormData());
+  const clean = (v: any) => String(v || '').replace(/[<>]/g, '').trim();
+  const name = clean(form.get('name'));
+  const phone = clean(form.get('phone'));
+  const child_name = clean(form.get('child_name')).slice(0, 100);
+  const grade = clean(form.get('grade')).slice(0, 50);
+  const message = clean(form.get('message'));
   // Name the bad fields so the Contact page can show a message under each
   // one (and a summary at the top), instead of one generic line.
   const bad: string[] = [];

@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Banner from '../components/Banner.astro';
+import { getEnv, getSettings } from '../lib/db';
+const env = getEnv(Astro.locals);
+const s: any = await getSettings(env);
+---
+<Layout title="Admissions">
+<Banner title="Admissions" photo="/images/assembly-hero.webp" photoAlt="Admissions — Islamia Public School Kuro" overlap="/images/assembly.webp" overlapAlt="Admissions — Islamia Public School Kuro" />
+<section><div class="wrap">
+<p class="lead">Islamia Public School Kuro (Reg) teaches children from Nursery to Class 8, English first, in Kuro, Ghanche, Gilgit-Baltistan.</p>
+<h3>How to apply — 3 steps</h3>
+<ol class="steps">
+<li><h3>Send an enquiry</h3><p>Send an admission enquiry from the Contact page — the school will reply with the next steps.</p></li>
+<li><h3>Visit the school</h3><p>Visit the school in Kuro and meet the Principal and teachers.</p></li>
+<li><h3>Enrol</h3><p>Enrol in Nursery to Class 8, English first.</p></li>
+</ol>
+<h3>Classes available</h3>
+<ul>
+<li><b>Nursery &amp; K.G.</b> — early learning: reading, counting, stories and play.</li>
+<li><b>Primary (Classes 1–5)</b> — Islamic ethics, Urdu reading, basic English, mathematics, general science, storytelling and arts.</li>
+<li><b>Middle (Classes 6–8)</b> — general sciences, social studies, hands-on computer IT, speech and debates, and mathematics.</li>
+</ul>
+<p><a href="/academics">What children learn at each stage →</a></p>
+</div></section>
+
+<section class="section-alt"><div class="wrap"><p class="eyebrow">Facilities</p><h2>Facilities your child will use</h2>
+<ul>
+<li><b>Computer laboratory</b> — hands-on computer IT.</li>
+<li><b>Classrooms</b> — Nursery to Class 8.</li>
+<li><b>School ground and courtyard</b> — morning assembly, functions and prize ceremonies.</li>
+<li><b>Assembly area</b> — daily morning assembly.</li>
+</ul>
+<p><a href="/academics">Facilities and academics in full →</a></p>
+</div></section>
+
+<section><div class="wrap"><p class="eyebrow">Scholarships</p><h2>Scholarships for orphan children</h2>
+{/* scholarship_text lives in settings; show it when confirmed */}
+{s?.scholarship_text && String(s.scholarship_text).trim() !== '' && String(s.scholarship_text).trim() !== 'Coming soon' ? <p class="lead">{s.scholarship_text}</p> : <p class="lead">The school supports orphan children with scholarships, so no child is kept out of school because their family cannot pay.</p>}
+<p><a href="/scholarships">Scholarships — full details →</a> &nbsp; <a href="/contact">Contact the school to sponsor a child →</a></p>
+</div></section>
+
+<section class="section-alt"><div class="wrap">
+<h3>Dates, documents and fees</h3>
+<p><b>Admissions open:</b> 1 February 2027 for the 2027–28 session. <b>Documents:</b> birth certificate (B-Form), two passport photos, previous school report (if any). <b>Fees (sample):</b> Nursery–K.G. PKR 1,500/month, Primary PKR 2,000/month, Middle PKR 2,500/month, no admission fee. Orphan children study free.</p>
+<p><a class="btn" href="/contact">Admission enquiry →</a></p>
+</div></section>
+</Layout>

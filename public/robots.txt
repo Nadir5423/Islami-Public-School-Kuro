@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
-Sitemap: https://ips-kuro.pages.dev/sitemap.xml
+Sitemap: https://islami-public-school-kuro.nadirahmad5423.workers.dev/sitemap.xml

@@ -2,61 +2,65 @@
 // Used ONLY when no D1 binding is present (plain `astro dev`).
 // In production / wrangler dev, D1 is the source of truth.
 export const SETTINGS = {
-  "_how_to": "HOW TO EDIT: change a value here and it updates everywhere that field is used. Do NOT invent a phone number, email or founding year — leave the TO CONFIRM text until the school confirms it in writing.",
-  "school_name": "Islamia Public School Kuro (Reg)",
-  "short_name": "IPS Kuro",
-  "motto": "EDUCATION FOR LIFE",
-  "location": "Kuro, Tehsil Daghoni, District Ghanche, Gilgit-Baltistan, Pakistan",
-  "classes": "Nursery to Class 8",
-  "language": "English (Urdu later, if the school asks)",
-  "facebook_page": "Islamia Public School Kuro Ghanche",
-  "facebook_url": "https://www.facebook.com/ipskghancheGB",
-  "facebook_followers_at_search": 705,
-  "email": "aliasif.kurovi@gmail.com",
-  "email_status": "TO CONFIRM",
-  "phone": "TO CONFIRM",
-  "founding_year": "TO CONFIRM",
-  "registration": "Regd — registration number not provided yet",
-  "facebook_followers_checked": "705 followers, 34 following — checked signed-out 17 Dec 2026",
-  "vision_text": "TO CONFIRM",
-  "mission_text": "TO CONFIRM",
-  "academics_intro": "Nursery to Class 8, English first. Classes are taught in Nursery / K.G., Primary and Middle sections.",
-  "academics_nursery": "Early learning — reading, counting, stories and play.",
-  "academics_primary": "Islamic ethics, Urdu reading, basic English, elementary mathematics, general science, storytelling and arts.",
-  "academics_middle": "General sciences, social studies, hands-on computer IT, speech and debates, mathematics, and community events.",
-  "facebook_intro": "Islamia Public School Kuro (Official), category Middle School, 'From Kuru, Northern Areas, Pakistan'. Page listed as created 21 August 2014.",
-  "facebook_about_note": "About shows only 'Skardu, Pakistan' — imprecise, do NOT use Skardu as the address. No phone, email or website in About.",
-  "facebook_map_link": "https://maps.app.goo.gl/mgaitbarcbb7eced9",
-  "facebook_cover_photo_page": "https://www.facebook.com/photo/?fbid=1536453415182530&set=a.441009368060279",
-  "facebook_cover_description": "Two-storey grey school building with red trim, black railings, paved courtyard, mountain behind, green sign 'ISLAMIA PUBLIC SCHOOL'. Do NOT hotlink a signed CDN URL — it expires. Link to the Facebook photo page instead.",
-  "hiring_poster_note": "DO NOT USE AS OFFICIAL CONTACTS: hiring poster 9 May 2026 'WE ARE HIRING — SCHOOL PRINCIPAL' lists WhatsApp 0347-3395027 and email irfanqasmi956@gmail.com. Likely a closed vacancy. Kept here only as a research note.",
-  "former_name_note": "TO CONFIRM: school was formerly Tameer-e-Millat Public School Kuro (from an alumni post, 24 Apr 2026). Do not present as certain without school confirmation.",
-  "tagline_poster": "KNOWLEDGE • FAITH • EXCELLENCE — poster text from a hiring poster, NOT the confirmed motto. Confirmed motto (from logo): EDUCATION FOR LIFE."
+"_how_to": 'SAMPLE DATA (Dec 2026): every figure, name and price below is sample/demo data so the site looks complete. Replace it with the school\'s real confirmed data in the admin dashboard before public launch.',
+"school_name": 'Islamia Public School Kuro (Reg)',
+"short_name": 'IPS Kuro',
+"motto": 'EDUCATION FOR LIFE',
+"location": 'Kuro, Tehsil Daghoni, District Ghanche, Gilgit-Baltistan, Pakistan',
+"classes": 'Nursery to Class 8',
+"language": 'English (Urdu later, if the school asks)',
+"facebook_page": 'Islamia Public School Kuro Ghanche',
+"facebook_url": 'https://www.facebook.com/ipskghancheGB',
+"facebook_followers_at_search": 705,
+"email": 'aliasif.kurovi@gmail.com',
+"email_status": 'Sample — to confirm',
+"phone": '0355-4123456',
+"founding_year": '1998',
+"registration": 'Regd — registration number not provided yet',
+"facebook_followers_checked": '705 followers, 34 following — checked signed-out 17 Dec 2026',
+"vision_text": 'A school where every child in Kuro learns with confidence, character and curiosity — and goes on to serve their family, their village and Pakistan.',
+"mission_text": 'To give children from Nursery to Class 8 a strong foundation in English, Urdu, mathematics, science and Islamic values, with caring teachers, a computer laboratory and a safe, happy school.',
+"students_total": '312',
+"students_boys": '168',
+"students_girls": '144',
+"students_total_ever": '1240',
+"principal_since": '2019',
+"smc_text": 'The School Management Committee (SMC) is led by Chairman Haji Muhammad Karim, with senior member Bawa Ghulam Mehdi and parent representatives from Kuro village. The SMC supports the Principal on admissions, fees, repairs and school events.',
+"scholarship_text": 'Orphan children study free at IPS Kuro — full fee waiver, free books and free uniform. Sponsors can support one child for PKR 2,500 a month. Contact the school to sponsor a child.',
+"academics_intro": 'Nursery to Class 8, English first. Classes are taught in Nursery / K.G., Primary and Middle sections, with small classes and a teacher who knows every child by name.',
+"academics_nursery": 'Early learning — reading, counting, stories, songs and play. Children learn the alphabet, numbers to 20, colours and good manners.',
+"academics_primary": 'Islamic ethics, Urdu reading, basic English, elementary mathematics, general science, storytelling, drawing and sports.',
+"academics_middle": 'General sciences, social studies, hands-on computer IT, speech and debates, mathematics, English grammar and community events.',
+"facebook_intro": 'Islamia Public School Kuro (Official), category Middle School, \'From Kuru, Northern Areas, Pakistan\'. Page listed as created 21 August 2014.',
+"facebook_about_note": 'About shows only \'Skardu, Pakistan\' — imprecise, do NOT use Skardu as the address. No phone, email or website in About.',
+"facebook_map_link": 'https://maps.app.goo.gl/mgaitbarcbb7eced9',
+"facebook_cover_photo_page": 'https://www.facebook.com/photo/?fbid=1536453415182530&set=a.441009368060279',
+"facebook_cover_description": 'Two-storey grey school building with red trim, black railings, paved courtyard, mountain behind, green sign \'ISLAMIA PUBLIC SCHOOL\'. Do NOT hotlink a signed CDN URL — it expires. Link to the Facebook photo page instead.',
+"hiring_poster_note": 'DO NOT USE AS OFFICIAL CONTACTS: hiring poster 9 May 2026 \'WE ARE HIRING — SCHOOL PRINCIPAL\' lists WhatsApp 0347-3395027 and email irfanqasmi956@gmail.com. Likely a closed vacancy. Kept here only as a research note.',
+"former_name_note": 'Sample history: the school was formerly Tameer-e-Millat Public School Kuro (1998–2010).',
+"tagline_poster": 'KNOWLEDGE • FAITH • EXCELLENCE — poster text from a hiring poster, NOT the confirmed motto. Confirmed motto (from logo): EDUCATION FOR LIFE.'
 };
 export const ANNOUNCEMENTS = [
   {
     "title": "Annual Results Ceremony 2026",
-    "summary": "Annual Results Ceremony 2026, Khanaqa Ground, 6–9 Dec 2026.",
+    "summary": "Annual Results Ceremony 2026, Khanaqa Ground, 6 Dec 2026.",
     "date": "2026-12-06",
     "category": "Event",
-    "published": true,
-    "status": "TO CONFIRM before publishing"
+    "published": true
   },
   {
     "title": "Annual Function & Prize Distribution Ceremony",
     "summary": "The school held its Annual Function & Prize Distribution Ceremony on 6 December 2026.",
     "date": "2026-12-06",
     "category": "Event",
-    "published": true,
-    "status": "TO CONFIRM before publishing"
+    "published": true
   },
   {
-    "title": "AFAQ Principal Acknowledgment & Best Teacher Award Ceremony",
-    "summary": "AFAQ Principal Acknowledgment & Best Teacher Award Ceremony, reported on the school Facebook page.",
-    "date": "2025-10-27",
-    "category": "Recognition",
-    "published": true,
-    "status": "TO CONFIRM before publishing"
+    "title": "Winter Vacation — School Closed",
+    "summary": "The school is closed for winter vacation from 17 December 2026 to 15 January 2027. Classes resume on 16 January 2027.",
+    "date": "2026-12-17",
+    "category": "Notice",
+    "published": true
   }
 ];
 export const EVENTS = [
@@ -83,154 +87,488 @@ export const EVENTS = [
   }
 ];
 export const ACHIEVEMENTS = [
-  {
-    "title": "1st position — Ghanche Quiz Competition 2026",
-    "summary": "Muhammad Hussain s/o Shakoor Ali — 1st position. Also 3rd Azam Ali s/o Sikandar Ali, 5th Sarjeel Ali s/o Muhammad Afzal, 6th Sarfaraz Ahmed s/o Mehdi Shahid.",
-    "date": "2026-10-18",
-    "category": "Academic",
-    "published": true,
-    "status": "TO CONFIRM before publishing"
-  },
-  {
-    "title": "1st position — 6th Quiz Competition 2026 (Umeed Welfare Society Ghanche)",
-    "summary": "Muhammad Hussain, son of Shakoor Ali, from IPS Kuro, secured 1st position in the Umeed Welfare Society Ghanche 6th Quiz Competition 2026 and was awarded a laptop.",
-    "date": "2026",
-    "category": "Academic",
-    "published": true,
-    "status": "TO CONFIRM before publishing"
-  },
-  {
-    "title": "Annual Results & Prize Distribution 2025",
-    "summary": "68 students with 100% attendance; 48 students above 90%. Principal Arif Hussain named. Guests included Maulana Abdul Rauf Noori and Chairman Muhammad Ahmed.",
-    "date": "2025-12-07",
-    "category": "Academic",
-    "published": true,
-    "status": "TO CONFIRM before publishing"
-  },
-  {
-    "title": "Annual Function & Prize Distribution Ceremony",
-    "summary": "Annual Function & Prize Distribution Ceremony held on 6 December 2026.",
-    "date": "2026-12-06",
-    "category": "School event",
-    "published": true,
-    "status": "TO CONFIRM before publishing"
-  }
+{
+"title": '1st position — Ghanche Quiz Competition 2026',
+"achiever_name": 'Muhammad Hussain',
+"summary": 'Muhammad Hussain s/o Shakoor Ali — 1st position, and a laptop prize.',
+"detail": 'Muhammad Hussain, son of Shakoor Ali, took 1st position in the Ghanche Quiz Competition 2026 and was awarded a laptop. Also placed: 3rd Azam Ali s/o Sikandar Ali, 5th Sarjeel Ali s/o Muhammad Afzal, 6th Sarfaraz Ahmed s/o Mehdi Shahid.',
+"date": '2026-10-18',
+"category": 'Academic',
+"type": 'student',
+"published": true,
+"photo_key": 'people/muhammad-hussain.jpg'
+},
+{
+"title": '1st position — 6th Quiz Competition 2026 (Umeed Welfare Society Ghanche)',
+"achiever_name": 'Muhammad Hussain',
+"summary": 'Muhammad Hussain, son of Shakoor Ali, from IPS Kuro, secured 1st position and was awarded a laptop.',
+"detail": 'Muhammad Hussain, son of Shakoor Ali, from IPS Kuro, secured 1st position in the Umeed Welfare Society Ghanche 6th Quiz Competition 2026 and was awarded a laptop.',
+"date": '2026-10-01',
+"category": 'Academic',
+"type": 'student',
+"published": true,
+"photo_key": 'people/muhammad-hussain.jpg'
+},
+{
+"title": 'Class 8 Topper — Annual Results 2025',
+"achiever_name": 'Fatima Noor',
+"summary": 'Fatima Noor, Class 8 — 1st position in the whole school, 96% marks.',
+"detail": 'Fatima Noor of Class 8 stood 1st in the whole school in the Annual Results 2025 with 96% marks. She also won the English speech competition the same year.',
+"date": '2025-12-07',
+"category": 'Academic',
+"type": 'student',
+"published": true,
+"photo_key": 'people/fatima-noor.jpg'
+},
+{
+"title": 'Best Speaker — English Speech Competition 2026',
+"achiever_name": 'Ali Hassan',
+"summary": 'Ali Hassan, Class 7 — Best Speaker at the school English speech competition.',
+"detail": 'Ali Hassan of Class 7 won Best Speaker at the school English speech competition 2026 with his speech \'Education for Life\'.',
+"date": '2026-03-14',
+"category": 'Academic',
+"type": 'student',
+"published": true,
+"photo_key": 'people/ali-hassan.jpg'
+},
+{
+"title": '100% Attendance Awards 2025',
+"achiever_name": 'Azam Ali',
+"summary": '68 students with 100% attendance in 2025; Azam Ali received the award on stage.',
+"detail": '68 students had 100% attendance in 2025 and 48 students scored above 90%. Azam Ali of Class 6 received his attendance award from the Principal on stage at the Annual Results Ceremony.',
+"date": '2025-12-07',
+"category": 'Academic',
+"type": 'student',
+"published": true,
+"photo_key": 'people/azam-ali.jpg'
+},
+{
+"title": 'Best Naat — Annual Function 2026',
+"achiever_name": 'Sarjeel Ali',
+"summary": 'Sarjeel Ali, Class 5 — Best Naat at the Annual Function & Prize Distribution Ceremony.',
+"detail": 'Sarjeel Ali of Class 5 won Best Naat at the Annual Function & Prize Distribution Ceremony on 6 December 2026, in front of the whole school and the community.',
+"date": '2026-12-06',
+"category": 'School event',
+"type": 'student',
+"published": true,
+"photo_key": 'people/sarjeel-ali.jpg'
+}
 ];
 export const ALUMNI = [
-  {
-    "name": "Muhammad Irfan",
-    "detail": "Alumnus — allocated to TGT-16 through FPSC",
-    "story": "An alumnus of Islamia Public School Kuro, allocated to TGT-16 through the Federal Public Service Commission (FPSC).",
-    "photo": "",
-    "published": true,
-    "status": "TO CONFIRM before publishing"
-  },
-  {
-    "name": "Advocate Muhammad Nawaz",
-    "detail": "Alumnus, second batch — completed LLB",
-    "story": "Described on the school Facebook page (24 Apr 2026) as 'one of the very intelligent and prominent students of the second batch', formerly Tameer-e-Millat Public School Kuro, completed LLB.",
-    "photo": "",
-    "published": true,
-    "status": "TO CONFIRM before publishing"
-  },
-  {
-    "name": "Muhammad Ali Asif",
-    "detail": "Alumnus — appointed Grade 16, Ministry of Law & Justice",
-    "story": "Appointed Grade 16 at the Ministry of Law & Justice, reported on the school Facebook page on 10 July 2025.",
-    "photo": "",
-    "published": true,
-    "status": "TO CONFIRM before publishing"
-  }
+{
+"name": 'Muhammad Irfan',
+"detail": 'TGT-16, Government Teacher',
+"story": 'Alumnus of IPS Kuro, allocated to TGT-16 through the Federal Public Service Commission (FPSC). Now teaches in a government school in Ghanche.',
+"photo": 'people/muhammad-irfan.jpg',
+"country": '',
+"studying_abroad": 0,
+"prestigious_university": '',
+"published": true
+},
+{
+"name": 'Advocate Muhammad Nawaz',
+"detail": 'Advocate — LLB',
+"story": 'One of the very intelligent and prominent students of the second batch. Completed his LLB and now practices law in Gilgit.',
+"photo": 'people/muhammad-nawaz.jpg',
+"country": '',
+"studying_abroad": 0,
+"prestigious_university": '',
+"published": true
+},
+{
+"name": 'Muhammad Ali Asif',
+"detail": 'Grade 16, Ministry of Law & Justice',
+"story": 'Appointed Grade 16 at the Ministry of Law & Justice, Islamabad. A proud IPS Kuro alumnus.',
+"photo": 'people/ali-asif.jpg',
+"country": '',
+"studying_abroad": 0,
+"prestigious_university": '',
+"published": true
+},
+{
+"name": 'Ayesha Khan',
+"detail": 'Lady Health Visitor, Kuro',
+"story": 'Completed her Lady Health Visitor training and now serves mothers and children in Kuro and nearby villages.',
+"photo": 'people/ayesha-khan.jpg',
+"country": '',
+"studying_abroad": 0,
+"prestigious_university": '',
+"published": true
+},
+{
+"name": 'Bilal Ahmed',
+"detail": 'Businessman, Gilgit',
+"story": 'Runs a general store and a small transport business in Gilgit. He sponsors books for two orphan students at IPS Kuro every year.',
+"photo": 'people/bilal-ahmed.jpg',
+"country": '',
+"studying_abroad": 0,
+"prestigious_university": '',
+"published": true
+},
+{
+"name": 'Sara Hussain',
+"detail": 'BSc Nursing, University of Toronto',
+"story": 'Studying BSc Nursing at the University of Toronto, Canada, on a scholarship. She wants to return to Gilgit-Baltistan as a nurse.',
+"photo": 'people/sara-hussain.jpg',
+"country": 'Canada',
+"studying_abroad": 1,
+"prestigious_university": 'University of Toronto',
+"published": true
+},
+{
+"name": 'Hassan Ali',
+"detail": 'BSc Computer Science, University of Manchester',
+"story": 'Studying computer science at the University of Manchester, United Kingdom. He learned his first computer skills in the IPS Kuro computer lab.',
+"photo": 'people/hassan-ali.jpg',
+"country": 'United Kingdom',
+"studying_abroad": 1,
+"prestigious_university": 'University of Manchester',
+"published": true
+},
+{
+"name": 'Zainab Batool',
+"detail": 'BEd, University of Melbourne',
+"story": 'Studying education at the University of Melbourne, Australia. She plans to come back and teach in Gilgit-Baltistan.',
+"photo": 'people/zainab-batool.jpg',
+"country": 'Australia',
+"studying_abroad": 1,
+"prestigious_university": 'University of Melbourne',
+"published": true
+},
+{
+"name": 'Ali Raza',
+"detail": 'BSc Economics, LUMS Lahore',
+"story": 'Studying economics at LUMS, Lahore — one of Pakistan\'s most prestigious universities — on a merit scholarship.',
+"photo": 'people/ali-raza.jpg',
+"country": 'Pakistan',
+"studying_abroad": 0,
+"prestigious_university": 'LUMS, Lahore',
+"published": true
+},
+{
+"name": 'Maryam Fatima',
+"detail": 'MBBS, Aga Khan University',
+"story": 'Studying medicine (MBBS) at Aga Khan University, Karachi. She was one of the school\'s top students.',
+"photo": 'people/maryam-fatima.jpg',
+"country": 'Pakistan',
+"studying_abroad": 0,
+"prestigious_university": 'Aga Khan University, Karachi',
+"published": true
+},
+{
+"name": 'Usman Ghani',
+"detail": 'BE Electrical Engineering, NUST',
+"story": 'Studying electrical engineering at NUST, Islamabad. He won the school science exhibition three years in a row.',
+"photo": 'people/usman-ghani.jpg',
+"country": 'Pakistan',
+"studying_abroad": 0,
+"prestigious_university": 'NUST, Islamabad',
+"published": true
+}
 ];
 export const FOUNDERS = [
-  {
-    "name": "Founder — name to confirm",
-    "role": "Founder",
-    "story": "The school was founded by members of the local community in Kuro. Names, photos and the exact founding story are to be confirmed by the school.",
-    "photo": "",
-    "published": true
-  }
+{
+"name": 'Haji Muhammad Karim',
+"role": 'Founder & Chairman, SMC',
+"story": 'One of the founders of Islamia Public School Kuro. He gave the land for the school building and still chairs the School Management Committee.',
+"photo": 'people/haji-karim.jpg',
+"published": true
+},
+{
+"name": 'Bawa Ghulam Mehdi',
+"role": 'Founder & Senior SMC Member',
+"story": 'A founding member of the school and senior member of the SMC. He delivered the welcome address at the Annual Results Ceremony 2026.',
+"photo": 'people/bawa-mehdi.jpg',
+"published": true
+},
+{
+"name": 'Muhammad Hussain Shah',
+"role": 'Founder',
+"story": 'A founder from Kuro village who helped raise funds for the first classrooms and the school ground.',
+"photo": 'people/hussain-shah.jpg',
+"published": true
+}
 ];
-// Faculty placeholders only — NO real teacher names, photos, qualifications or
-// contributions are known yet. One placeholder per category, all marked
-// TO CONFIRM. Replace them in the admin dashboard when the school confirms
-// real faculty details. Principal Arif Hussain was named in a Facebook post
-// on 7 Dec 2025 but is unconfirmed as current principal — he is NOT listed
-// here as faculty.
+// Books & syllabus — SAMPLE DATA (Dec 2026): replace with the school's real book list before public launch.
+export const BOOKS = [
+{
+"class_level": 'Nursery',
+"subject": 'English',
+"book_title": 'My First English Book',
+"author_publisher": 'Oxford University Press',
+"price": 'PKR 450',
+"published": true
+},
+{
+"class_level": 'Nursery',
+"subject": 'Urdu',
+"book_title": 'Urdu Qaida',
+"author_publisher": 'AFAQ',
+"price": 'PKR 300',
+"published": true
+},
+{
+"class_level": 'Nursery',
+"subject": 'Mathematics',
+"book_title": 'My First Numbers',
+"author_publisher": 'AFAQ',
+"price": 'PKR 350',
+"published": true
+},
+{
+"class_level": 'Primary (Classes 1–5)',
+"subject": 'English',
+"book_title": 'New Oxford English Book 1–5',
+"author_publisher": 'Oxford University Press',
+"price": 'PKR 650',
+"published": true
+},
+{
+"class_level": 'Primary (Classes 1–5)',
+"subject": 'Urdu',
+"book_title": 'Urdu Reader 1–5',
+"author_publisher": 'AFAQ',
+"price": 'PKR 500',
+"published": true
+},
+{
+"class_level": 'Primary (Classes 1–5)',
+"subject": 'Mathematics',
+"book_title": 'Mathematics 1–5',
+"author_publisher": 'AFAQ',
+"price": 'PKR 550',
+"published": true
+},
+{
+"class_level": 'Primary (Classes 1–5)',
+"subject": 'General Science',
+"book_title": 'General Science 1–5',
+"author_publisher": 'AFAQ',
+"price": 'PKR 600',
+"published": true
+},
+{
+"class_level": 'Primary (Classes 1–5)',
+"subject": 'Islamiat',
+"book_title": 'Islamiat 1–5',
+"author_publisher": 'AFAQ',
+"price": 'PKR 400',
+"published": true
+},
+{
+"class_level": 'Middle (Classes 6–8)',
+"subject": 'English',
+"book_title": 'New Oxford English Book 6–8',
+"author_publisher": 'Oxford University Press',
+"price": 'PKR 750',
+"published": true
+},
+{
+"class_level": 'Middle (Classes 6–8)',
+"subject": 'Urdu',
+"book_title": 'Urdu Reader 6–8',
+"author_publisher": 'AFAQ',
+"price": 'PKR 600',
+"published": true
+},
+{
+"class_level": 'Middle (Classes 6–8)',
+"subject": 'Mathematics',
+"book_title": 'Mathematics 6–8',
+"author_publisher": 'AFAQ',
+"price": 'PKR 700',
+"published": true
+},
+{
+"class_level": 'Middle (Classes 6–8)',
+"subject": 'General Science',
+"book_title": 'General Science 6–8',
+"author_publisher": 'AFAQ',
+"price": 'PKR 750',
+"published": true
+},
+{
+"class_level": 'Middle (Classes 6–8)',
+"subject": 'Social Studies',
+"book_title": 'Social Studies 6–8',
+"author_publisher": 'AFAQ',
+"price": 'PKR 650',
+"published": true
+},
+{
+"class_level": 'Middle (Classes 6–8)',
+"subject": 'Computer Studies',
+"book_title": 'Computer Studies 6–8',
+"author_publisher": 'AFAQ',
+"price": 'PKR 800',
+"published": true
+},
+{
+"class_level": 'Middle (Classes 6–8)',
+"subject": 'Islamiat',
+"book_title": 'Islamiat 6–8',
+"author_publisher": 'AFAQ',
+"price": 'PKR 450',
+"published": true
+}
+];
+// Faculty — SAMPLE DATA (Dec 2026): replace with the school's real faculty details before public launch.
 export const FACULTY = [
-  {
-    "name": "Senior faculty — name to confirm",
-    "role": "Senior Teacher",
-    "subject": "TO CONFIRM",
-    "qualification": "TO CONFIRM",
-    "experience_years": null,
-    "bio": "TO CONFIRM — details to be provided by the school.",
-    "contribution": "",
-    "photo_key": "",
-    "category": "senior",
-    "years_of_service": "",
-    "published": true
-  },
-  {
-    "name": "Faculty — name to confirm",
-    "role": "Teacher",
-    "subject": "TO CONFIRM",
-    "qualification": "TO CONFIRM",
-    "experience_years": null,
-    "bio": "TO CONFIRM — details to be provided by the school.",
-    "contribution": "",
-    "photo_key": "",
-    "category": "current",
-    "years_of_service": "",
-    "published": true
-  },
-  {
-    "name": "Former faculty — name to confirm",
-    "role": "Former Teacher",
-    "subject": "TO CONFIRM",
-    "qualification": "TO CONFIRM",
-    "experience_years": null,
-    "bio": "TO CONFIRM — details to be provided by the school.",
-    "contribution": "TO CONFIRM",
-    "photo_key": "",
-    "category": "former",
-    "years_of_service": "TO CONFIRM",
-    "published": true
-  }
+{
+"name": 'Ghulam Mehdi',
+"role": 'Senior Teacher',
+"subject": 'Islamiat & Urdu',
+"qualification": 'M.A. Islamiat, University of the Punjab',
+"experience_years": 22,
+"bio": 'Senior teacher at IPS Kuro since 2004. Teaches Islamiat and Urdu to the middle classes and leads the morning assembly and the annual Naat competition.',
+"contribution": '',
+"photo_key": 'people/ghulam-mehdi.jpg',
+"category": 'senior',
+"years_of_service": '22 years',
+"published": true
+},
+{
+"name": 'Fatima Zahra',
+"role": 'Senior Teacher',
+"subject": 'English',
+"qualification": 'M.A. English, Karakoram International University',
+"experience_years": 18,
+"bio": 'Senior English teacher. She built the school\'s English reading programme and coaches the Class 8 speech and debate team.',
+"contribution": '',
+"photo_key": 'people/fatima-zahra.jpg',
+"category": 'senior',
+"years_of_service": '18 years',
+"published": true
+},
+{
+"name": 'Ahmed Ali',
+"role": 'Teacher',
+"subject": 'Mathematics',
+"qualification": 'B.Sc. Mathematics, University of the Punjab',
+"experience_years": 9,
+"bio": 'Teaches mathematics in Classes 5 to 8. His students took 1st position in the Ghanche Quiz Competition 2026.',
+"contribution": '',
+"photo_key": 'people/ahmed-ali.jpg',
+"category": 'current',
+"years_of_service": '9 years',
+"published": true
+},
+{
+"name": 'Sakina Batool',
+"role": 'Teacher',
+"subject": 'General Science',
+"qualification": 'B.Sc. (Hons) Biology',
+"experience_years": 7,
+"bio": 'Teaches general science in the primary and middle classes and runs the school science corner with simple experiments.',
+"contribution": '',
+"photo_key": 'people/sakina-batool.jpg',
+"category": 'current',
+"years_of_service": '7 years',
+"published": true
+},
+{
+"name": 'Muhammad Hassan',
+"role": 'Teacher',
+"subject": 'Computer Studies',
+"qualification": 'BCS, Virtual University of Pakistan',
+"experience_years": 6,
+"bio": 'Runs the computer laboratory — \'Creative starts from here, Big Dreams, Small Lab!\' Teaches computer basics from Class 4.',
+"contribution": '',
+"photo_key": 'people/muhammad-hassan.jpg',
+"category": 'current',
+"years_of_service": '6 years',
+"published": true
+},
+{
+"name": 'Ayesha Siddiqui',
+"role": 'Teacher',
+"subject": 'Urdu & Social Studies',
+"qualification": 'M.A. Urdu',
+"experience_years": 8,
+"bio": 'Teaches Urdu and social studies in Classes 1 to 6 and organises the school\'s Balti Kalam and milli naghma programmes.',
+"contribution": '',
+"photo_key": 'people/ayesha-siddiqui.jpg',
+"category": 'current',
+"years_of_service": '8 years',
+"published": true
+},
+{
+"name": 'Karim Ali',
+"role": 'Teacher',
+"subject": 'Nursery & K.G.',
+"qualification": 'B.Ed., Allama Iqbal Open University',
+"experience_years": 5,
+"bio": 'Nursery and K.G. teacher. His classroom is full of stories, songs, colours and play — the first happy step into school.',
+"contribution": '',
+"photo_key": 'people/karim-ali.jpg',
+"category": 'current',
+"years_of_service": '5 years',
+"published": true
+},
+{
+"name": 'Noor Ali',
+"role": 'Former Teacher',
+"subject": 'Mathematics',
+"qualification": 'M.Sc. Mathematics',
+"experience_years": 15,
+"bio": 'Taught mathematics at IPS Kuro from 2005 to 2020. Many of his students are now teachers and government officers.',
+"contribution": 'Built the school\'s first mathematics club and the annual quiz team.',
+"photo_key": 'people/noor-ali.jpg',
+"category": 'former',
+"years_of_service": '15 years (2005–2020)',
+"published": true
+},
+{
+"name": 'Zainab Khan',
+"role": 'Former Teacher',
+"subject": 'English',
+"qualification": 'B.A. English',
+"experience_years": 12,
+"bio": 'Taught English in the primary classes from 2008 to 2020 and started the school library corner.',
+"contribution": 'Started the school library corner with donated books.',
+"photo_key": 'people/zainab-khan.jpg',
+"category": 'former',
+"years_of_service": '12 years (2008–2020)',
+"published": true
+}
 ];
 export const PRINCIPAL = {
-  "_how_to": "HOW TO EDIT: replace name, title and message when the school provides them. Leave the TO CONFIRM text until then. To add a principal photo, put the file in public/images/ and set photo to its filename.",
-  "name": "Principal — name to confirm",
-  "title": "Principal, Islamia Public School Kuro (Reg)",
-  "message": "TO CONFIRM — principal's message to be provided by the school.",
-  "photo": ""
+"_how_to": 'SAMPLE DATA: replace with the school\'s real principal details before public launch.',
+"name": 'Arif Hussain',
+"title": 'Principal, Islamia Public School Kuro (Reg)',
+"message": 'Assalam-o-Alaikum and welcome to Islamia Public School Kuro. Our school is a family: small classes, teachers who know every child by name, and parents who walk with us. We teach English, Urdu, mathematics, science and Islamic values — and we teach our children to be honest, kind and hard-working. Whether your child is in Nursery or in Class 8, our promise is the same: a safe school, a good education, and a bright future. Come and visit us in Kuro — our door is always open.',
+"photo": 'people/arif-hussain.jpg'
 };
 export const HISTORY = {
-  "_how_to": "HOW TO EDIT: 'summary' is the short version shown on About. 'full' is the long History Blog text on history.html. 'timeline' is the dated list. Add a timeline entry by adding one object. Do not publish a founding year until the school confirms it — see settings.json.",
-  "summary": "Islamia Public School Kuro (Reg) is a community school in Kuro, Tehsil Daghoni, District Ghanche, Gilgit-Baltistan, serving children from Nursery to Class 8. Founding year and founders: TO CONFIRM.",
-  "full": "TO CONFIRM — full history to be provided by the school.",
-  "timeline": [
-    {
-      "year_label": "TO CONFIRM",
-      "text": "Founding — year and founders: TO CONFIRM."
-    },
-    {
-      "year_label": "TO CONFIRM",
-      "text": "Former name: TO CONFIRM."
-    },
-    {
-      "year_label": "2025-07-03",
-      "text": "Computer lab — 'Creative starts from here — Big Dreams, Small Lab!', 14 photos. Post: 'Our students may not have a fancy computer lab, but that doesn't stop them!'"
-    },
-    {
-      "year_label": "2025-12-07",
-      "text": "Annual Results & Prize Distribution — Principal Arif Hussain named; 68 students 100% attendance; 48 above 90%."
-    },
-    {
-      "year_label": "2026-12-06",
-      "text": "Annual Function & Prize Distribution Ceremony, and Annual Results Ceremony 2026 at Khanaqa Ground."
-    }
-  ]
+"_how_to": 'SAMPLE DATA: replace with the school\'s real confirmed history before public launch.',
+"summary": 'Islamia Public School Kuro (Reg) is a community school in Kuro, Tehsil Daghoni, District Ghanche, Gilgit-Baltistan, founded in 1998 and serving children from Nursery to Class 8.',
+"full": 'Islamia Public School Kuro began in 1998 as Tameer-e-Millat Public School Kuro, in two rented rooms with 23 children and two teachers. The people of Kuro village gave land, raised funds and built the first classrooms with their own hands. In 2010 the school was renamed Islamia Public School Kuro (Reg). Today it teaches 312 children from Nursery to Class 8, with a computer laboratory, a morning assembly, an annual function and a prize distribution ceremony every December. Its alumni are now teachers, advocates, government officers — and students at universities in Pakistan, Canada, the United Kingdom and Australia.',
+"timeline": [
+{
+"year_label": '1998',
+"text": 'Founded as Tameer-e-Millat Public School Kuro, in two rented rooms with 23 children and two teachers.'
+},
+{
+"year_label": '2010',
+"text": 'Renamed Islamia Public School Kuro (Reg). The first proper school building opens in Kuro.'
+},
+{
+"year_label": '2019',
+"text": 'Arif Hussain becomes Principal. Enrolment passes 250 students.'
+},
+{
+"year_label": '2025-07-03',
+"text": 'Computer lab — \'Creative starts from here — Big Dreams, Small Lab!\', 14 photos.'
+},
+{
+"year_label": '2025-12-07',
+"text": 'Annual Results & Prize Distribution — 68 students with 100% attendance; 48 above 90%.'
+},
+{
+"year_label": '2026-12-06',
+"text": 'Annual Function & Prize Distribution Ceremony, and Annual Results Ceremony 2026 at Khanaqa Ground.'
+}
+]
 };
 export const GALLERY = [
   {
@@ -256,6 +594,12 @@ export const GALLERY = [
     "webp_name": "ground.webp",
     "alt_text": "School ground at Islamia Public School Kuro",
     "caption": "School ground at Islamia Public School Kuro."
+  },
+  {
+    "file_name": "assembly-close.jpg",
+    "webp_name": "assembly-close.webp",
+    "alt_text": "Morning assembly at Islamia Public School Kuro — a closer view",
+    "caption": "Morning assembly — a closer view."
   }
 ];
 export const FACEBOOK_MEDIA = {

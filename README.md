@@ -1,14 +1,19 @@
+# Islamia Public School Kuro — website
+
+**SAMPLE DATA (Dec 2026):** the site is filled with sample/demo data (names, numbers, prices, dates) so it looks complete. Replace it with the school's real confirmed data in the admin dashboard before public launch. Do not present sample data as confirmed facts.
+
 # Islamia Public School Kuro (Reg) — Website
 
-A real, fully functional website — **not a prototype**. Astro 5 (TypeScript) with the Cloudflare adapter, **Cloudflare D1** (SQLite) via Drizzle ORM for all content, **Cloudflare R2** for uploaded photos, and a password-protected admin dashboard. All free tier.
+A real, fully functional website — **not a prototype**. Astro 5 (TypeScript) with the Cloudflare adapter, **Cloudflare D1** (SQLite) via Drizzle ORM for all content, photos in the GitHub repo (`public/images/<folder>/`, referenced by folder + file name in the admin dashboard), and a password-protected admin dashboard. All free tier. It deploys as a **Cloudflare Worker** (not Pages) — see DEPLOY.md. **R2 is not enabled** and is not needed: the admin Upload button does not work until R2 is enabled and a bucket is bound; the working way is the repo-folder way above.
 
 ## What it is
 
-- Public site: Home (hero slideshow of 5 campus photos swapping every 2 seconds, text over the photo; then Principal Welcome, Alumni Stories, Founders, highlights, learning stages, campus photos, news & events, achievements, admission call-to-action), About (history, vision/mission, principal, founders), Academics, Achievements (grouped by event category, poster detail on click), Alumni (full stories, poster detail on click), News & Announcements (announcements + events, poster detail on click), Gallery (campus photos + event albums + Facebook videos), Contact, History Blog.
-- Clicking a news/event, achievement, alumni or founder card opens a poster-style detail view: big photo with the title over it, then the full text.
+- Public site: Home (photo Deck slideshow of 5 campus photos, changing every 3 seconds with arrows and dots, school name and tagline beside it; then Latest News banner, School in Numbers, Principal Welcome, Teachers, Founders, Alumni Association, Student achievements, Alumni stories, Students Abroad, Prestigious universities, Admissions band), About (history, vision/mission, principal, founders), Academics, Achievements (grouped by category, detail dialog on click), Alumni (full stories, detail dialog on click), News & Announcements (announcements + events, detail dialog on click), Gallery (campus photos + event albums + Facebook videos, links only), Contact, History Blog.
+- Clicking a news/event, achievement, alumni or founder card opens a detail view: big photo with the title over it, then the full text.
 - Contact form: **real** — saves to D1 `enquiries`, returns a reference number (e.g. `IPS-…`) and a confirmation. No mailto fake.
-- Admin dashboard (`/admin`, login required) is **NOT public**: it is not linked anywhere on the public site (no header, footer or page link). Full CRUD for announcements, events, achievements, alumni, founders, gallery, history entries, plus grouped settings forms (Principal Welcome / About / Contact / Homepage), image upload to R2 and viewing enquiries. Real data added here appears on the Home page (principal, alumni, founders, announcements, events, achievements). No code changes for routine updates.
-- Lightweight: system fonts, no web fonts, no external requests on public pages, optimised images, lazy loading, responsive (360 / 768 / 1280 px).
+- Admin dashboard (`/admin`, login required) is **NOT public**: it is not linked anywhere on the public site (no header, footer or page link). Full CRUD for announcements, events, achievements, alumni, founders, faculty, gallery, history entries, books, Facebook links and alumni registrations (approve/reject), plus grouped settings forms (Principal Welcome / About / Contact / Homepage / Stats), and viewing enquiries. Real data added here appears on the Home page (principal, alumni, founders, announcements, events, achievements). No code changes for routine updates. Photos: put the file in `public/images/<folder>/`, push, then paste folder + file name into the item's Photo box — the Upload button needs R2, which is not enabled.
+- The sign-up band at the bottom of every page stores nothing — there is no subscribers list. Its thank-you text says to check the News page or use the Contact page.
+- Lightweight: PT Serif self-hosted (local woff2 files), no external requests on public pages, optimised images, lazy loading, responsive (360 / 768 / 1280 px).
 
 ## Stack (Cloudflare free tier)
 
@@ -16,8 +21,8 @@ A real, fully functional website — **not a prototype**. Astro 5 (TypeScript) w
 |---|---|---|
 | Framework | Astro 5, `@astrojs/cloudflare`, server output | — |
 | Database | Cloudflare D1 (SQLite) + Drizzle ORM | 5 GB storage, 5M rows read/day, 100k rows written/day |
-| Media | Cloudflare R2, bucket `ips-kuro-media` | 10 GB storage, 1M Class A / 10M Class B ops/month |
-| Hosting | Cloudflare Pages | 500 builds/month, unlimited bandwidth* |
+| Media | Photos in the GitHub repo, `public/images/<folder>/` (referenced by folder + file name) | Free, no card. R2 (`ips-kuro-media`) is **not enabled** — do not rely on it. |
+| Hosting | Cloudflare Worker (`islami-public-school-kuro`, `*.workers.dev`) | Free tier, unlimited bandwidth* |
 | Auth | Password hash in env var, HMAC-signed httpOnly session cookie, CSRF, login rate limit (5 tries / 15 min) | — |
 
 *Cloudflare's published free-tier limits change — check the Cloudflare dashboard when you deploy.
@@ -29,49 +34,49 @@ npm install
 cp .dev.vars.example .dev.vars
 # set ADMIN_PASSWORD_HASH in .dev.vars — generate it:
 npm run admin:hash -- 'YourStrongPasswordHere'
-npm run admin:hash   # copy the hex output into .dev.vars
-# create the local D1 database and apply migrations + seed:
-npx wrangler d1 create ips-kuro-db
-# copy the database_id it prints into wrangler.jsonc
+# copy the hex output into .dev.vars, plus a SESSION_SECRET (any long random string)
+# the local D1 database already exists (database_id is in wrangler.jsonc) —
+# do NOT run `wrangler d1 create` again.
 npm run db:migrate:local
-npm run db:seed:local
-npm run dev
-# open http://localhost:4321
-# admin: http://localhost:4321/admin  (login with the password above)
+npm run db:seed:local   # first time only — if it fails with UNIQUE constraint, the data is already there, skip it
+npm run build
+npx wrangler pages dev dist --ip 0.0.0.0 --port 8788
+# PC: http://localhost:8788 — phone on the same Wi-Fi: http://<PC-IP>:8788
+# admin: http://localhost:8788/admin  (login with the password above)
+# (Plain `npm run dev` also works on http://localhost:4321 for a quick look;
+# it uses the same local D1 through the Cloudflare adapter.)
 ```
 
 Local D1 lives in `.wrangler/state/` (gitignored). To reset local data, delete that folder and re-run migrate + seed.
 
-`npm run build` produces `dist/` + `_worker.js`. Serve it locally with `npm run preview` (`wrangler pages dev dist`).
+`npm run build` produces `dist/` + `_worker.js`. Serve the built site locally with `npx wrangler pages dev dist --port 8788`.
 
 ## Push manually to GitHub
 
+The repo already exists — do NOT create a new one. Copy the new files into your local repo folder (the folder that already has `.git` in it), then:
+
 ```bash
-cd ips-website-cloudflare
-git init && git add . && git commit -m "IPS Kuro website v1 — Astro + D1 + R2"
-git branch -M main
-git remote add origin https://github.com/fypaik2027/IPS.git
-git push -u origin main
+git add -A
+git commit -m "Restyled green design: Deck slideshow, PT Serif, sample data"
+git push origin main
 ```
 
-Use your own repo URL if it differs from `fypaik2027/IPS` — check it on GitHub first. To replace a repo that already has the old site in it, see the replace-in-place steps in the chat history: empty the old folder except `.git`, copy the new files in, then `git add -A && git commit -m "Replace with Astro + D1 + R2 version" && git push origin main`.
-
-Create the empty repo on GitHub first (no README / .gitignore / licence). If `origin` already exists, use `git remote set-url origin <url>` instead of `add`. Never commit `.dev.vars`, `.wrangler/` or `node_modules/` — they are gitignored.
+Repo: **https://github.com/Nadir5423/Islami-Public-School-Kuro.git** (account **Nadir5423**, branch `main`). Never commit `.dev.vars`, `.wrangler/` or `node_modules/` — they are gitignored. After pushing, run `npm run db:migrate:remote` for any new migration — do NOT re-seed the remote database (it already holds the live data; re-seeding fails).
 
 ## Deploy (summary — full steps in DEPLOY.md)
 
-1. Create D1 `ips-kuro-db` and R2 bucket `ips-kuro-media` (see DEPLOY.md for exact commands).
-2. Connect the GitHub repo to Cloudflare Pages: framework preset **Astro**, build command `npm run build`, output directory `dist`.
-3. Bind D1 (`DB`) and R2 (`MEDIA`) in the Pages project settings, and set env vars `ADMIN_PASSWORD_HASH` and `SESSION_SECRET`.
-4. Run remote migrations + seed: `npm run db:migrate:remote` and `npm run db:seed:remote` (after setting the D1 `database_id` in `wrangler.jsonc`).
-5. Replace the placeholder domain `https://ips-kuro.pages.dev` in `public/sitemap.xml` and `public/robots.txt` with your real domain.
+1. The D1 database `ips-kuro-db` already exists (database_id is in `wrangler.jsonc`). Do NOT create it again. R2 is **not enabled** — skip the bucket; photos live in the repo.
+2. The Worker project `islami-public-school-kuro` already exists and deploys from GitHub on every push to `main` (deploy command `npx wrangler deploy`). Do NOT connect it as a Pages project.
+3. Bind D1 (`DB`) in the Worker settings, and set secrets `ADMIN_PASSWORD_HASH` and `SESSION_SECRET` (Worker → Settings → Variables and Secrets).
+4. Run remote migrations only when a new migration was added: `npm run db:migrate:remote`. Run `npm run db:seed:remote` ONLY on a fresh, empty database — never on the live database (it already has data; re-seeding fails with UNIQUE constraint and must not wipe it).
+5. The live domain `https://islami-public-school-kuro.nadirahmad5423.workers.dev` is already set in `public/sitemap.xml` and `public/robots.txt`.
 
 ## Admin
 
 - Login: `/admin/login`. Password is the one whose SHA-256 hash is in `ADMIN_PASSWORD_HASH`.
-- Change the password: generate a new hash (`npm run admin:hash -- 'NewPassword'`) and update the env var in Cloudflare Pages → Settings → Environment variables. No code change, no redeploy of the password itself — just update the variable and redeploy.
+- Change the password: generate a new hash (`npm run admin:hash -- 'NewPassword'`) and update the secret in Cloudflare Worker → Settings → Variables and Secrets, then redeploy.
 - Add an item: dashboard → table → Add form → Save. Remove: Delete. Hide without deleting: Published off (where shown).
-- Upload a photo: dashboard → Upload a photo (R2). Only JPEG/PNG/WebP/GIF, max 5 MB, type checked server-side. Use the returned key as `photo_key` / file in the item form.
+- Add a photo: put the file in `public/images/<folder>/` in the repo, push, then paste folder + file name (e.g. `people/arif-hussain.jpg`) into the item's Photo box. The dashboard Upload button needs R2, which is not enabled — it will fail until R2 is enabled and the `ips-kuro-media` bucket is bound.
 - Enquiries: dashboard lists them with reference number, name, phone, grade, message and status. Change status via the CRUD API (`enquiries`, field `status`).
 
 ## Content — what is real vs placeholder
@@ -92,4 +97,4 @@ Only publish photos the school has approved, with written parent consent for ide
 
 ## Security
 
-CSP + security headers in `public/_headers` (public pages: `default-src 'self'`; `/admin/*` allows `unpkg.com` only if a CMS script is added — none is used by default). All output is escaped by Astro; all DB writes go through Drizzle prepared statements; uploads are type/size checked; sessions are httpOnly + Secure + SameSite=Lax. No secrets in the repo.
+CSP + security headers in `public/_headers`. All output is escaped by Astro; all DB writes go through Drizzle prepared statements; uploads are type/size checked; sessions are httpOnly + Secure + SameSite=Lax, and expire after 7 days. No secrets in the repo.

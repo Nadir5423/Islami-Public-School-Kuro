@@ -1,0 +1,15 @@
+---
+const { first = 'assembly-card', alt = '' } = Astro.props;
+const all = [['assembly-card','Morning assembly at Islamia Public School Kuro'],['classroom-card','A classroom at Islamia Public School Kuro'],['computer-lab-card','The computer lab at Islamia Public School Kuro'],['ground-card','The school ground at Islamia Public School Kuro'],['assembly-close','Students gathered for assembly']];
+const i = Math.max(0, all.findIndex((c) => c[0] === first));
+const cards = [...all.slice(i), ...all.slice(0, i)];
+---
+<div class="deck">
+{cards.map(([n, a], k) => <img src={`/images/${n}-640.webp`} srcset={`/images/${n}-480.webp 480w, /images/${n}-640.webp 640w`} sizes="(max-width:820px) 72vw, 420px" alt={k === 0 && alt ? alt : a} width="640" height="480" decoding="async" class={k === 0 ? 'is-front' : k === 1 ? 'is-next' : k === cards.length - 1 ? 'is-prev' : undefined} fetchpriority={k === 0 ? 'high' : 'low'} />)}
+<div class="deck-nav">
+<button type="button" class="arrow" data-step="-1" aria-label="Previous photo">‹</button>
+{cards.map((_, k) => <button type="button" class="dot" data-go={k} aria-label={`Photo ${k + 1}`} aria-current={k === 0 ? 'true' : undefined} />)}
+<button type="button" class="arrow" data-step="1" aria-label="Next photo">›</button>
+</div>
+</div>
+<script is:inline src="/assets/deck.js" defer></script>

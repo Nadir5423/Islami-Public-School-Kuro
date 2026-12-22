@@ -4,16 +4,17 @@
 // WAF rate limiting on /api/admin/login in production (see DEPLOY.md).
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 export function sha256Hex(s: string): string { return createHash('sha256').update(s, 'utf8').digest('hex'); }
-function secret(env: any): string { return env?.SESSION_SECRET || env?.ADMIN_PASSWORD_HASH || 'dev-only-secret-change-me'; }
+let fallback = '';
+function secret(env: any): string { return env?.SESSION_SECRET || env?.ADMIN_PASSWORD_HASH || (fallback ||= randomBytes(32).toString('hex')); }
 export function signSession(env: any): string {
-  const rand = randomBytes(24).toString('hex');
+  const rand = `${Date.now() + 7 * 864e5}-${randomBytes(24).toString('hex')}`;
   const sig = createHmac('sha256', secret(env)).update(rand).digest('hex');
   return `${rand}.${sig}`;
 }
 export function verifySession(env: any, token: string | null | undefined): boolean {
   if (!token) return false;
   const [rand, sig] = token.split('.');
-  if (!rand || !sig) return false;
+  if (!rand || !sig || !(Number(rand.split('-')[0]) > Date.now())) return false;
   const expected = createHmac('sha256', secret(env)).update(rand).digest('hex');
   try { return timingSafeEqual(Buffer.from(sig), Buffer.from(expected)); } catch { return false; }
 }

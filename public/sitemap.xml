@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ips-kuro.pages.dev/</loc><priority>1.0</priority></url>
-  <url><loc>https://ips-kuro.pages.dev/about</loc><priority>0.8</priority></url>
-  <url><loc>https://ips-kuro.pages.dev/history</loc><priority>0.7</priority></url>
-  <url><loc>https://ips-kuro.pages.dev/academics</loc><priority>0.8</priority></url>
-  <url><loc>https://ips-kuro.pages.dev/achievements</loc><priority>0.7</priority></url>
-  <url><loc>https://ips-kuro.pages.dev/alumni</loc><priority>0.7</priority></url>
-  <url><loc>https://ips-kuro.pages.dev/faculty</loc><priority>0.7</priority></url>
-  <url><loc>https://ips-kuro.pages.dev/news</loc><priority>0.8</priority></url>
-  <url><loc>https://ips-kuro.pages.dev/gallery</loc><priority>0.7</priority></url>
-  <url><loc>https://ips-kuro.pages.dev/contact</loc><priority>0.8</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/</loc><priority>1.0</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/about</loc><priority>0.8</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/history</loc><priority>0.7</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/academics</loc><priority>0.8</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/achievements</loc><priority>0.7</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/alumni</loc><priority>0.7</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/alumni/register</loc><priority>0.6</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/abroad</loc><priority>0.7</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/admissions</loc><priority>0.8</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/scholarships</loc><priority>0.7</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/faculty</loc><priority>0.7</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/news</loc><priority>0.8</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/gallery</loc><priority>0.7</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/contact</loc><priority>0.8</priority></url>
+  <url><loc>https://islami-public-school-kuro.nadirahmad5423.workers.dev/books</loc><priority>0.6</priority></url>
 </urlset>

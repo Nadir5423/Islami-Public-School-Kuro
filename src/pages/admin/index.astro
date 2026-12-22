@@ -23,36 +23,91 @@ const faculty: any[] = sortRows(await rows(schema.faculty, seed.FACULTY));
 const gallery: any[] = sortRows(await rows(schema.galleryItems, seed.GALLERY));
 const historyEntries: any[] = sortRows(db ? await getList(env, schema.historyEntries, seed.HISTORY.timeline) : seed.HISTORY.timeline);
 const fbMedia: any[] = db ? await rows(schema.facebookMedia, []) : [];
+const books: any[] = sortRows(await rows(schema.books, seed.BOOKS));
+const registrations: any[] = db ? await (async () => { try { return await db.select().from(schema.alumniRegistrations).limit(100); } catch { return []; } })() : [];
 const enquiries: any[] = db ? await db.select().from(schema.enquiries).limit(100) : [];
 const settings: any = await (async () => { const { getSettings } = await import('../../lib/db'); return getSettings(env); })();
 const principal: any = await (async () => { const { getPrincipal } = await import('../../lib/db'); return getPrincipal(env); })();
 const hist: any = await getHistory(env);
 const hasDb = !!db;
 ---
-<Layout title="Admin dashboard">
-<section><div class="wrap"><p class="eyebrow">Admin — private</p><h2>Admin dashboard</h2>
+<Layout title="Admin dashboard" signup={false}>
+<section><div class="wrap"><p class="eyebrow">Admin — private</p><h1 class="page-title">Admin dashboard</h1>
 <p><b>This dashboard is NOT public.</b> Only someone who knows the <code>/admin</code> address <i>and</i> the admin password can open it. Do not share the password.</p>
-<p class="admin-legend"><b>How to tell things apart:</b> <a href="#sec-overview">blue text</a> is a link — no underline — tap it to go to a page. A <span class="swatch-btn">solid button</span> does an action, like Save or Delete. Plain text is just information — it does nothing when you tap it.</p>
 {!hasDb && <p role="alert" style="color:#8a1f1f"><b>Database not connected in this environment.</b> Lists below show the seed data. Connect D1 (see DEPLOY.md) to edit live data.</p>}
 <form method="post" action="/api/admin/logout"><button class="btn navy" type="submit">Log out</button></form>
-<p class="admin-note">Jump to a section: tap a heading to open or close it. Every section is separate, so you only see one kind of content at a time.</p>
-<nav class="admin-jump" aria-label="Admin sections">
-<a href="#sec-overview">1. Overview — where content appears</a><a href="#sec-enquiries">2. Enquiries</a><a href="#sec-upload">3. Upload a photo</a><a href="#sec-principal">4. Principal Welcome</a><a href="#sec-about">5. About — history, vision &amp; mission, founding year</a><a href="#sec-academics">6. Academics</a><a href="#sec-contact">7. Contact</a><a href="#sec-homepage">8. Homepage details</a><a href="#sec-announcements">9. Announcements</a><a href="#sec-events">10. Events</a><a href="#sec-achievements">11. Achievements</a><a href="#sec-alumni">12. Alumni</a><a href="#sec-founders">13. Founders</a><a href="#sec-faculty">14. Faculty</a><a href="#sec-gallery_items">15. Gallery</a><a href="#sec-history_entries">16. History entries</a><a href="#sec-facebook_media">17. Facebook media</a>
+
+{/* What do you want to do? — the fastest way in: the things that need
+   attention first, then the most-used Add actions. */}
+<h2>What do you want to do?</h2>
+<nav class="admin-quick" aria-label="Quick actions">
+<a href="#sec-enquiries" data-open-sec="sec-enquiries" class={enquiries.filter((e:any)=>e.status==='new').length > 0 ? 'alert' : ''}>Enquiries ({enquiries.filter((e:any)=>e.status==='new').length} new)</a>
+<a href="#sec-registrations" data-open-sec="sec-registrations" class={registrations.filter((r:any)=>r.status==='pending').length > 0 ? 'alert' : ''}>Registrations ({registrations.filter((r:any)=>r.status==='pending').length} pending)</a>
+<a href="#sec-announcements" data-open-sec="sec-announcements">+ Add announcement</a>
+<a href="#sec-alumni" data-open-sec="sec-alumni">+ Add alumnus</a>
+<a href="#sec-alumni" data-open-sec="sec-alumni" data-alumni-preset="abroad">+ Add alumnus abroad</a>
+<a href="#sec-alumni" data-open-sec="sec-alumni" data-alumni-preset="prestigious">+ Add alumnus at prestigious university</a>
+<a href="#sec-events" data-open-sec="sec-events">+ Event</a>
+<a href="#sec-gallery_items" data-open-sec="sec-gallery_items">+ Gallery photos</a>
+<a href="#sec-faculty" data-open-sec="sec-faculty">+ Teacher</a>
+<a href="#sec-alumni" data-open-sec="sec-alumni">+ Alumni story</a>
+<a href="#sec-achievements" data-open-sec="sec-achievements">+ Achievement — photo &amp; details</a>
+<a href="#sec-books" data-open-sec="sec-books">+ Add book</a>
+<a href="#sec-stats" data-open-sec="sec-stats">School stats</a>
 </nav>
 
-<details class="admin-sec" id="sec-overview" open><summary><h3>1. Overview — where content appears</h3><span class="admin-sec-hint">Tap to open or close</span></summary><div class="guide"><h3>Where content appears</h3>
-<p><b>Home page order:</b></p>
-<ol class="order-list">
-<li>Hero slideshow — 5 campus photos. These are fixed files, not changed from this dashboard.</li>
-<li>Welcome by the Principal — from <b>Principal Welcome</b> below</li>
-<li>Alumni Stories (4–5) — from <b>Alumni</b> below; newest alumni appear first</li>
-<li>Founders — from <b>Founders</b> below</li>
-<li>Faculty preview (senior first, up to 4) — from <b>Faculty</b> below</li>
-<li>Highlights, learning stages, campus photos, latest news (3), latest achievements (3), admission call-to-action</li>
-</ol>
-<p><b>Real data rule:</b> anything you add or publish here appears on the public site after reload. Anything you hide stays in the dashboard so you can bring it back. Never invent a name, phone, email or founding year — leave the TO CONFIRM text until the school confirms it in writing.</p>
+{/* One search box for the whole dashboard: type a word and only the
+   matching sections stay visible. */}
+<label for="admin-global-search"><b>Find something</b></label>
+<input id="admin-global-search" class="admin-global-search" type="search" placeholder="Search the dashboard — e.g. alumni, book, photo, stats…" aria-label="Search the dashboard">
+<p class="small" id="admin-search-note">Tip: tap a section name below to open it. Only one section opens at a time — the rest stay closed.</p>
+
+{/* Grouped sections — five small groups instead of one long list of 20. */}
+<div class="admin-group"><h3>Start</h3><nav class="admin-jump" aria-label="Start">
+<a href="#sec-overview">Overview <small>Where content appears</small></a>
+<a href="#sec-enquiries">Enquiries <small>{enquiries.length} messages from the Contact page</small></a>
+<a href="#sec-registrations">Alumni registrations <small>{registrations.length} — approve before they appear</small></a>
+</nav></div>
+<div class="admin-group"><h3>Homepage</h3><nav class="admin-jump" aria-label="Homepage">
+<a href="#sec-hero">Hero photos <small>The 5 home-page photos</small></a>
+<a href="#sec-principal">Principal photo &amp; message <small>Message, name and photo</small></a>
+<a href="#sec-stats">Statistics &amp; numbers <small>Student numbers, SMC, scholarships</small></a>
+<a href="#sec-homepage">Homepage details <small>School name, motto, classes</small></a>
+</nav></div>
+<div class="admin-group"><h3>People</h3><nav class="admin-jump" aria-label="People">
+<a href="#sec-faculty">Senior faculty <small>Senior teachers</small></a>
+<a href="#sec-faculty">Faculty <small>{faculty.length} — senior, current, former</small></a>
+<a href="#sec-faculty">Former faculty <small>Former teachers</small></a>
+<a href="#sec-alumni">Alumni stories <small>{alumni.length} — stories, abroad, prestigious universities</small></a>
+<a href="#sec-alumni">Alumni in foreign countries <small>Use “+ Add alumnus abroad”</small></a>
+<a href="#sec-alumni">Alumni at Pakistan prestigious universities <small>Use “+ Add alumnus at prestigious university”</small></a>
+<a href="#sec-founders">Founders <small>{founders.length}</small></a>
+<a href="#sec-founders">SMC &amp; community <small>School Management Committee</small></a>
+</nav></div>
+<div class="admin-group"><h3>School Life</h3><nav class="admin-jump" aria-label="School Life">
+<a href="#sec-announcements">Announcements <small>{announcements.length}</small></a>
+<a href="#sec-events">Events <small>{events.length}</small></a>
+<a href="#sec-achievements">Achievements — photo &amp; details <small>{achievements.length} — current students</small></a>
+<a href="#sec-books">Books &amp; syllabus <small>{books.length}</small></a>
+<a href="#sec-academics">Facilities <small>Learning stages</small></a>
+<a href="#sec-history_entries">History <small>{historyEntries.length} entries</small></a>
+</nav></div>
+<div class="admin-group"><h3>Photos &amp; Text</h3><nav class="admin-jump" aria-label="Photos and text">
+<a href="#sec-gallery_items">Gallery photos <small>{gallery.length}</small></a>
+<a href="#sec-facebook_media">Albums <small>{fbMedia.length} Facebook links</small></a>
+<a href="#sec-upload">Upload a photo <small>Repo-folder way — see the note there</small></a>
+<a href="#sec-about">Settings — all school text <small>History, vision &amp; mission, founding year</small></a>
+</nav></div>
+<p><a href="#sec-overview">Where does content appear on the site? — Overview →</a></p>
+
+<details class="admin-sec" id="sec-overview"><summary><h3>Overview — where content appears</h3><span class="admin-sec-hint">Tap to open or close</span></summary><div class="guide"><h3>Where content appears</h3>
+<p><b>Home page order:</b> hero (always the 5 campus photos) → Latest News banner → School in Numbers → Principal → Teachers → Founders → Alumni Association → Student achievements → Alumni stories → Students Abroad → Prestigious universities → Admissions band.</p>
+<p><b>Real data rule:</b> anything you add or publish here appears on the public site after reload. Anything you hide stays in the dashboard so you can bring it back. The public site now shows SAMPLE data (Dec 2026) — replace it with the school's real confirmed details here before public launch.</p>
 <p>Home shows only the latest 3–5 of each kind. The full list is on its own page.</p>
 </div></details>
+
+<details class="admin-sec" id="sec-hero"><summary><h3>Hero photos — the 5 home-page photos</h3><span class="admin-sec-hint">Tap to open or close</span></summary>
+<p class="admin-note">The home hero is always these 5 campus photos, in this order: <b>assembly-hero</b> (morning assembly), <b>assembly-close-hero</b> (a closer view), <b>classroom-hero</b>, <b>computer-lab-hero</b>, <b>ground-hero</b>. To change a photo, replace the file in <code>public/images/</code> with the same name (JPG + WebP, 896×504), push to GitHub, and Cloudflare redeploys. Current news shows as a navy banner under the hero — it never replaces the hero. <a href="/">View the home page →</a></p></details>
 
 <details class="admin-sec" id="sec-enquiries" open><summary><h3>2. Enquiries ({enquiries.length}) — messages from the Contact page</h3><span class="admin-sec-hint">Tap to open or close</span></summary>
 <p class="admin-note">Change the status when you have dealt with an enquiry: <b>new</b> → <b>read</b> → <b>replied</b>. <a href="/contact">View the Contact page →</a></p>
@@ -60,24 +115,24 @@ const hasDb = !!db;
 <p class="crud-msg" id="enq-msg"></p></details>
 
 <details class="admin-sec" id="sec-upload"><summary><h3>3. Upload a photo</h3><span class="admin-sec-hint">Tap to open or close</span></summary>
-<p class="admin-note">Upload a photo here first, then copy the key it gives you and paste it into the <b>Photo</b> box of a Principal, Alumnus, Founder, Faculty member, Announcement, Event, Achievement or Gallery item. Only JPEG/PNG/WebP/GIF, max 5 MB. Photos are automatically shrunk to max 1024px before upload, so they load fast on slow internet.</p>
+<p class="admin-note"><b>Photos:</b> put the file in <code>public/images/&lt;folder&gt;/</code> in GitHub, push, then paste <b>folder + file name</b> (e.g. <code>alumni/ali-ahmed.jpg</code>) into the item's <b>Photo</b> box. The Upload button below needs R2, which is not enabled — use the repo-folder way.</p>
 <form id="upload-form"><input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/gif" required><button class="btn navy" type="submit">Upload photo</button></form>
 <p id="upload-result"></p>
 <p><input id="upload-key" readonly placeholder="The uploaded photo key will appear here — click Copy" style="width:100%"><button class="btn-small" id="copy-key" type="button">Copy key</button></p></details>
 
 <details class="admin-sec" id="sec-principal"><summary><h3>4. Principal Welcome</h3><span class="admin-sec-hint">Tap to open or close</span></summary>
 <p class="admin-note">There is only one Principal, so you edit this form — there is no "add another principal". <a href="/">View on the home page →</a></p>
-<form class="single-form" data-table="principal"><label>Principal's name *<input name="name" value={principal?.name ?? ''} required></label><label>Title<input name="title" value={principal?.title ?? ''}></label><label>Welcome message *<textarea name="message" rows="4">{principal?.message ?? ''}</textarea></label><label>Photo — paste the key from Step 1 above (optional)<input name="photo_key" value={principal?.photo_key ?? ''} placeholder="e.g. 1797...-photo.jpg — leave empty for initials"></label><button class="btn navy" type="submit">Save principal</button><p class="crud-msg"></p></form></details>
+<form class="single-form" data-table="principal"><label>Principal's name *<input name="name" value={principal?.name ?? ''} required></label><label>Title<input name="title" value={principal?.title ?? ''}></label><label>Welcome message *<textarea name="message" rows="4">{principal?.message ?? ''}</textarea></label><label>Photo (optional) — repo file, e.g. people/arif-hussain.jpg, or an R2 key from Step 3 above<input name="photo_key" value={principal?.photo_key ?? ''} placeholder="e.g. people/arif-hussain.jpg — leave empty for initials"></label><button class="btn navy" type="submit">Save principal</button><p class="crud-msg"></p></form></details>
 
 <details class="admin-sec" id="sec-about"><summary><h3>5. About — history, vision &amp; mission, founding year</h3><span class="admin-sec-hint">Tap to open or close</span></summary>
 <h4>Vision &amp; Mission — appears on About IPS</h4>
-<p class="admin-note">Write the school's vision and mission in its own words. Leave the TO CONFIRM text until the school confirms the exact wording. <a href="/about#vision">View on About IPS →</a></p>
+<p class="admin-note">Write the school's vision and mission in its own words. Write the school's vision and mission in its own words. <a href="/about#vision">View on About IPS →</a></p>
 <form class="single-form" data-table="settings"><label>Vision<textarea name="vision_text" rows="3">{settings?.vision_text ?? ''}</textarea></label><label>Mission<textarea name="mission_text" rows="3">{settings?.mission_text ?? ''}</textarea></label><button class="btn navy" type="submit">Save vision &amp; mission</button><p class="crud-msg"></p></form>
 
 <h4>History wording</h4>
 <p class="admin-note">Short summary shows on About IPS; full history shows on the History Blog page. <a href="/about">View on About IPS →</a> <a href="/history">View the History Blog →</a></p>
 <form class="single-form" data-table="history_meta"><label>History summary (short, shown on About)<textarea name="summary" rows="3">{hist?.summary ?? ''}</textarea></label><label>Full history (History Blog page)<textarea name="full_text" rows="6">{hist?.full ?? ''}</textarea></label><button class="btn navy" type="submit">Save history text</button><p class="crud-msg"></p></form>
-<form class="single-form" data-table="settings"><label>Founding year — TO CONFIRM until the school confirms it<input name="founding_year" value={settings?.founding_year ?? ''}></label><button class="btn navy" type="submit">Save founding year</button><p class="crud-msg"></p></form></details>
+<form class="single-form" data-table="settings"><label>Founding year<input name="founding_year" value={settings?.founding_year ?? ''}></label><button class="btn navy" type="submit">Save founding year</button><p class="crud-msg"></p></form></details>
 
 <details class="admin-sec" id="sec-academics"><summary><h3>6. Academics</h3><span class="admin-sec-hint">Tap to open or close</span></summary>
 <p class="admin-note">The text for each learning stage. <a href="/academics">View the Academics page →</a></p>
@@ -93,21 +148,37 @@ const hasDb = !!db;
 
 <details class="admin-sec" id="sec-announcements" data-section="announcements"><summary><h3>9. Announcements (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">Home shows the latest 3. <a href="/news">View the News page →</a></p><div data-table="announcements"></div></details>
 <details class="admin-sec" id="sec-events" data-section="events"><summary><h3>10. Events (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">Home shows the latest 3. <a href="/news">View the News page →</a></p><div data-table="events"></div></details>
-<details class="admin-sec" id="sec-achievements" data-section="achievements"><summary><h3>11. Achievements (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">Home shows the latest 3. The Category groups them on the Achievements page. <a href="/achievements">View the Achievements page →</a></p><div data-table="achievements"></div></details>
-<details class="admin-sec" id="sec-alumni" data-section="alumni"><summary><h3>12. Alumni (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">Home shows the latest 5. <a href="/alumni">View the Alumni page →</a></p><div data-table="alumni"></div></details>
+<details class="admin-sec" id="sec-achievements" data-section="achievements"><summary><h3>11. Achievements (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">Home shows the latest 4. Add the <b>achiever's name</b>, the <b>achiever's photo</b> and the <b>full detail</b> here — the photo and name show on the card, the full detail shows when the card is opened. Achievements are for current students only — alumni achievements are shown with the alumni stories. The Category groups them on the Achievements page. <a href="/achievements">View the Achievements page →</a></p><div data-table="achievements"></div></details>
+<details class="admin-sec" id="sec-alumni" data-section="alumni"><summary><h3>12. Alumni (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note"><b>To add an alumnus abroad:</b> use "+ Add alumnus abroad" above — it opens this form with "Studying abroad?" set to Yes. Fill in <b>Country</b> and <b>University (if studying)</b>. <b>To add an alumnus at a prestigious university in Pakistan:</b> use "+ Add alumnus at prestigious university" above, then fill in <b>University (if studying) / Prestigious university in Pakistan</b>. Only fill these in when the school has confirmed them. <a href="/alumni">View the Alumni page →</a> <a href="/abroad">View Students Abroad →</a></p>
+<p><button type="button" class="btn-small" data-alumni-preset="abroad">+ Add alumnus abroad</button> <button type="button" class="btn-small" data-alumni-preset="prestigious">+ Add alumnus at prestigious university</button></p><div data-table="alumni"></div></details>
 <details class="admin-sec" id="sec-founders" data-section="founders"><summary><h3>13. Founders (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">Home shows the latest 3. <a href="/about#founders">View on About IPS →</a></p><div data-table="founders"></div></details>
 <details class="admin-sec" id="sec-faculty" data-section="faculty"><summary><h3>14. Faculty (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">Senior faculty are shown first, in their own section on the Faculty page and first in the home preview. Former faculty are shown in their own section, with their contribution and years of service. Home shows up to 4 (senior first). <a href="/faculty">View the Faculty page →</a></p><div data-table="faculty"></div></details>
-<details class="admin-sec" id="sec-gallery_items" data-section="gallery_items"><summary><h3>15. Gallery photos (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">Use the Photo box with an uploaded key (Step 1) — easiest. Or use a file already in <code>public/images/</code> and fill in the file names below. <a href="/gallery">View the Gallery →</a></p><div data-table="gallery_items"></div></details>
+<details class="admin-sec" id="sec-gallery_items" data-section="gallery_items"><summary><h3>15. Gallery photos (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">Easiest: put the file in <code>public/images/gallery/</code>, push, then fill in the file names below (e.g. <code>gallery/function-2026.jpg</code>). Or paste a repo file or R2 key in the Photo box — see Step 3 above. <a href="/gallery">View the Gallery →</a></p><div data-table="gallery_items"></div></details>
 <details class="admin-sec" id="sec-history_entries" data-section="history_entries"><summary><h3>16. History entries (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">Newest entries appear first on the timeline. <a href="/history">View the History Blog →</a></p><div data-table="history_entries"></div></details>
 <details class="admin-sec" id="sec-facebook_media" data-section="facebook_media"><summary><h3>17. Facebook videos & photos (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">These are links to the school's Facebook page — photos and videos are never downloaded or re-hosted. Type must be <b>video</b> or <b>photo</b>. <a href="/gallery#videos">View the Gallery videos →</a></p><div data-table="facebook_media"></div></details>
 
-<p class="small">Current settings: {settings?.school_name} · {settings?.motto} · email {settings?.email} (TO CONFIRM) · phone {settings?.phone} (TO CONFIRM). Principal: {principal?.name}.</p>
-<p class="small">Counts — announcements {announcements.length}, events {events.length}, achievements {achievements.length}, alumni {alumni.length}, founders {founders.length}, faculty {faculty.length} (senior {faculty.filter((f:any)=>f.category==='senior').length}, current {faculty.filter((f:any)=>f.category!=='senior' && f.category!=='former').length}, former {faculty.filter((f:any)=>f.category==='former').length}), gallery {gallery.length}, history {historyEntries.length}, Facebook media {fbMedia.length}, enquiries {enquiries.length}.</p>
+<details class="admin-sec" id="sec-registrations"><summary><h3>18. Alumni registrations ({registrations.length}) — approve before they appear</h3><span class="admin-sec-hint">Tap to open or close</span></summary>
+<p class="admin-note">Registrations from the public form are <b>pending</b> until you approve them — nothing here shows on the public website. <b>Approve</b> adds the person to Alumni (published). <b>Reject</b> hides it from the public site and marks it rejected. Approving does NOT tick "Studying abroad" or set a prestigious university — do that on the Alumni entry afterwards, only when the school has confirmed it. <a href="/alumni/register">View the registration form →</a></p>
+{registrations.length === 0 ? <p>No registrations yet.</p> : <ul class="admin-list">{registrations.map((r:any)=>(<li data-id={r.id}><b>{r.name}</b> <span class={`badge ${r.status === 'approved' ? 'pub-on' : 'pub-off'}`}>{r.status}</span><div class="admin-row-meta">{r.batch} · {r.last_class} · {r.qualification} · {r.current_work}{r.country ? ` · ${r.country}` : ''} · Ref {r.reference_number}</div>{r.story && <p>{r.story}</p>}{r.phone && <p class="small">Phone: {r.phone} {r.email ? `· Email: ${r.email}` : ''} (admin only — never shown publicly)</p>}<div class="admin-actions">{r.status === 'pending' && <button type="button" class="btn-small reg-approve" data-id={r.id}>Approve</button>}{r.status === 'pending' && <button type="button" class="btn-small" data-reg-action="reject" data-id={r.id}>Reject</button>}<button type="button" class="btn-small danger" data-reg-action="delete" data-id={r.id}>Delete</button></div></li>))}</ul>}
+<p class="crud-msg" id="reg-msg"></p></details>
+
+<details class="admin-sec" id="sec-books" data-section="books"><summary><h3>19. Books &amp; syllabus (<span class="count"></span>)</h3><span class="admin-sec-hint">Tap to open or close</span></summary><p class="admin-note">One row per book, grouped by class level on the Academics page. Only add titles, authors and prices the school has confirmed. <a href="/academics#books">View the Books &amp; syllabus →</a></p><div data-table="books"></div></details>
+
+<details class="admin-sec" id="sec-stats"><summary><h3>20. Statistics &amp; numbers</h3><span class="admin-sec-hint">Tap to open or close</span></summary>
+<p class="admin-note">Numbers for the "School at a Glance" section on the home page. These numbers appear in the “School at a Glance” section on the home page. <a href="/">View the home page →</a></p>
+<form class="single-form" data-table="settings"><label>Students studying now (total)<input name="students_total" value={settings?.students_total ?? ''}></label><label>Boys<input name="students_boys" value={settings?.students_boys ?? ''}></label><label>Girls<input name="students_girls" value={settings?.students_girls ?? ''}></label><label>Students who have studied here so far (total ever)<input name="students_total_ever" value={settings?.students_total_ever ?? ''}></label><label>Principal since (year)<input name="principal_since" value={settings?.principal_since ?? ''}></label><button class="btn navy" type="submit">Save school stats</button><p class="crud-msg"></p></form>
+<h4>SMC / community text — appears with Founders</h4>
+<form class="single-form" data-table="settings"><label>SMC text<textarea name="smc_text" rows="3">{settings?.smc_text ?? ''}</textarea></label><button class="btn navy" type="submit">Save SMC text</button><p class="crud-msg"></p></form>
+<h4>Scholarships text — appears on the Scholarships page</h4>
+<form class="single-form" data-table="settings"><label>Scholarship text<textarea name="scholarship_text" rows="3">{settings?.scholarship_text ?? ''}</textarea></label><button class="btn navy" type="submit">Save scholarship text</button><p class="crud-msg"></p></form></details>
+
+<p class="small">Current settings: {settings?.school_name} · {settings?.motto} · email {settings?.email} · phone {settings?.phone}. Principal: {principal?.name}.</p>
+<p class="small">Counts — announcements {announcements.length}, events {events.length}, achievements {achievements.length}, alumni {alumni.length}, founders {founders.length}, faculty {faculty.length} (senior {faculty.filter((f:any)=>f.category==='senior').length}, current {faculty.filter((f:any)=>f.category!=='senior' && f.category!=='former').length}, former {faculty.filter((f:any)=>f.category==='former').length}), gallery {gallery.length}, history {historyEntries.length}, Facebook media {fbMedia.length}, enquiries {enquiries.length}, books {books.length}, registrations {registrations.length}.</p>
 </div></section>
-<script define:vars={{ announcements, events, achievements, alumni, founders, faculty, gallery, historyEntries, fbMedia }}>
-const DATA = { announcements, events, achievements, alumni, founders, faculty, gallery_items: gallery, history_entries: historyEntries, facebook_media: fbMedia };
+<script define:vars={{ announcements, events, achievements, alumni, founders, faculty, gallery, historyEntries, fbMedia, books, registrations }}>
+const DATA = { announcements, events, achievements, alumni, founders, faculty, gallery_items: gallery, history_entries: historyEntries, facebook_media: fbMedia, books, registrations };
 // Plain-word name for each list, used on the Add button ("Add new announcement").
-const SINGULAR = { announcements:'announcement', events:'event', achievements:'achievement', alumni:'alumnus', founders:'founder', faculty:'faculty member', gallery_items:'gallery photo', history_entries:'history entry', facebook_media:'Facebook item' };
+const SINGULAR = { announcements:'announcement', events:'event', achievements:'achievement', alumni:'alumnus', founders:'founder', faculty:'faculty member', gallery_items:'gallery photo', history_entries:'history entry', facebook_media:'Facebook item', books:'book' };
 // Plain-English field labels. type: text | textarea | date | number | select. required: must be filled in.
 const FIELDS = {
   announcements: [
@@ -115,29 +186,40 @@ const FIELDS = {
     {name:'summary', label:'Short description *', type:'textarea', required:true},
     {name:'date', label:'Date', type:'date'},
     {name:'category', label:'Category (this groups it on the Achievements/News page)', type:'text'},
-    {name:'photo_key', label:'Photo (optional) — upload a photo in Step 1 above, copy the key, paste it here', type:'text'}],
+    {name:'photo_key', label:'Photo (optional) — repo file, e.g. alumni/ali-ahmed.jpg, or an R2 key from Step 3 above', type:'text'}],
   events: [
     {name:'title', label:'Title *', type:'text', required:true},
     {name:'summary', label:'Short description *', type:'textarea', required:true},
     {name:'date', label:'Date', type:'date'},
     {name:'category', label:'Category', type:'text'},
-    {name:'photo_key', label:'Photo (optional) — upload a photo in Step 1 above, copy the key, paste it here', type:'text'}],
+    {name:'photo_key', label:'Photo (optional) — repo file, e.g. alumni/ali-ahmed.jpg, or an R2 key from Step 3 above', type:'text'}],
   achievements: [
-    {name:'title', label:'Title *', type:'text', required:true},
-    {name:'summary', label:'Short description *', type:'textarea', required:true},
+    {name:'title', label:'Achievement title * — e.g. 1st position, Ghanche Quiz Competition 2026', type:'text', required:true},
+    {name:'achiever_name', label:"Achiever's name * — the student who achieved it, e.g. Muhammad Hussain", type:'text', required:true},
+    {name:'photo_key', label:"Achiever's photo — repo file, e.g. achievements/quiz-winner.jpg (put the file in public/images/achievements/ first, then paste folder + file name)", type:'text'},
+    {name:'summary', label:'One-line description * — one short sentence shown on the card', type:'textarea', required:true},
+    {name:'detail', label:'Full detail — the full text shown when the card is opened', type:'textarea'},
     {name:'date', label:'Date', type:'date'},
-    {name:'category', label:'Event name — achievements are grouped by this', type:'text'},
-    {name:'photo_key', label:'Photo (optional) — upload a photo in Step 1 above, copy the key, paste it here', type:'text'}],
+    {name:'category', label:'Event name — achievements are grouped by this', type:'text'}],
+  books: [
+    {name:'class_level', label:'Class level * — e.g. Nursery, Primary, Middle (Classes 6–8)', type:'text', required:true},
+    {name:'subject', label:'Subject — e.g. English, Mathematics', type:'text'},
+    {name:'book_title', label:'Book title *', type:'text', required:true},
+    {name:'author_publisher', label:'Author / publisher', type:'text'},
+    {name:'price', label:'Price — leave empty if not confirmed', type:'text'}],
   alumni: [
     {name:'name', label:'Full name *', type:'text', required:true},
-    {name:'detail', label:'Short line — e.g. job or achievement', type:'text'},
+    {name:'detail', label:'Profession / achievement — e.g. TGT-16 teacher, LLB, Grade 16 Ministry of Law & Justice', type:'text'},
     {name:'story', label:'Full story *', type:'textarea', required:true},
-    {name:'photo_key', label:'Photo (optional) — upload a photo in Step 1 above, copy the key, paste it here', type:'text'}],
+    {name:'photo_key', label:'Photo — repo file, e.g. alumni/ali-ahmed.jpg (put the file in public/images/alumni/ first, then paste folder + file name)', type:'text'},
+    {name:'studying_abroad', label:'Studying abroad? — choose Yes only when the school has confirmed it', type:'select', options:[['0','No — in Pakistan / not confirmed'],['1','Yes — studying abroad (confirmed)']]},
+    {name:'country', label:'Country — e.g. United Kingdom (required when studying abroad)', type:'text'},
+    {name:'prestigious_university', label:'University (if studying) / Prestigious university in Pakistan — name of the university, only when the school has confirmed it; leave empty otherwise', type:'text'}],
   founders: [
     {name:'name', label:'Full name *', type:'text', required:true},
     {name:'role', label:'Role — e.g. Founder', type:'text'},
     {name:'story', label:'Short story *', type:'textarea', required:true},
-    {name:'photo_key', label:'Photo (optional) — upload a photo in Step 1 above, copy the key, paste it here', type:'text'}],
+    {name:'photo_key', label:'Photo (optional) — repo file, e.g. alumni/ali-ahmed.jpg, or an R2 key from Step 3 above', type:'text'}],
   faculty: [
     {name:'name', label:'Full name *', type:'text', required:true},
     {name:'category', label:'Category * — Senior, Current or Former', type:'select', options:[['senior','Senior faculty'],['current','Current faculty'],['former','Former faculty']], required:true},
@@ -148,9 +230,9 @@ const FIELDS = {
     {name:'bio', label:'Short detail / bio *', type:'textarea', required:true},
     {name:'contribution', label:'Contribution (former faculty) — what they contributed to the school', type:'textarea'},
     {name:'years_of_service', label:'Years of service (former faculty) — e.g. 2005–2018', type:'text'},
-    {name:'photo_key', label:'Photo (optional) — upload a photo in Step 1 above, copy the key, paste it here', type:'text'}],
+    {name:'photo_key', label:'Photo (optional) — repo file, e.g. alumni/ali-ahmed.jpg, or an R2 key from Step 3 above', type:'text'}],
   gallery_items: [
-    {name:'photo_key', label:'Photo (easiest) — upload a photo in Step 1 above, copy the key, paste it here', type:'text'},
+    {name:'photo_key', label:'Photo (easiest) — repo file, e.g. alumni/ali-ahmed.jpg, or an R2 key from Step 3 above', type:'text'},
     {name:'file_name', label:'OR photo file in public/images/ — e.g. assembly.jpg (leave empty if you used the Photo box above)', type:'text'},
     {name:'webp_name', label:'WebP file in public/images/ — e.g. assembly.webp (leave empty if you used the Photo box above)', type:'text'},
     {name:'alt_text', label:'Describe the photo — for visitors who cannot see it', type:'text'},
@@ -191,6 +273,25 @@ document.querySelectorAll('.enq-save').forEach((btn) => {
     document.getElementById('enq-msg').textContent = d.ok ? `Enquiry saved as "${sel.value}".` : ('Could not save: ' + (d.error||'unknown error'));
   });
 });
+// Alumni registrations: Approve / Reject / Delete (admin-only endpoint).
+document.querySelectorAll('.reg-approve').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const sec = btn.closest('.admin-sec');
+    const r = await fetch('/api/admin/registrations', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action: 'approve', id: Number(btn.dataset.id) }) });
+    const d = await r.json().catch(()=>({}));
+    if (d.ok) saveAndReload(sec, 'Approved — the alumnus is now on the Alumni page.'); else alert('Could not approve: ' + (d.error||'unknown error'));
+  });
+});
+document.querySelectorAll('[data-reg-action]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const action = btn.dataset.regAction;
+    if (action === 'delete' && !confirm('Delete this registration?')) return;
+    const sec = btn.closest('.admin-sec');
+    const r = await fetch('/api/admin/registrations', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action, id: Number(btn.dataset.id) }) });
+    const d = await r.json().catch(()=>({}));
+    if (d.ok) saveAndReload(sec, action === 'delete' ? 'Deleted.' : 'Rejected — it will not appear on the public website.'); else alert('Could not save: ' + (d.error||'unknown error'));
+  });
+});
 // After a save the page reloads: remember WHICH section the admin was
 // working in (and its success message) so it can be re-opened on load.
 function saveAndReload(sec, msg) {
@@ -207,7 +308,7 @@ document.querySelectorAll('div[data-table]').forEach((el) => {
   function visibleRows() {
     const q = query.trim().toLowerCase();
     if (!q) return rows;
-    return rows.filter((r) => [r.title, r.name, r.category, r.role, r.subject, r.year_label, r.caption, r.text].filter(Boolean).join(' ').toLowerCase().includes(q));
+    return rows.filter((r) => [r.title, r.name, r.category, r.role, r.subject, r.year_label, r.caption, r.text, r.book_title, r.class_level].filter(Boolean).join(' ').toLowerCase().includes(q));
   }
   function render() {
     const list = visibleRows();
@@ -215,8 +316,8 @@ document.querySelectorAll('div[data-table]').forEach((el) => {
       + `<p class="small">${list.length} shown of ${rows.length} in this list. Newest first.</p>`
       + '<ul class="admin-list">' + list.map((r) => {
           const pub = r.published !== 0;
-          const meta = [r.date || r.year_label || '', r.category || ''].filter(Boolean).join(' · ');
-          return `<li data-id="${r.id}"><b>${esc(r.title || r.name || r.caption || r.text || '(no title)')}</b> <span class="badge ${pub ? 'pub-on' : 'pub-off'}">${pub ? 'Shown' : 'Hidden'}</span>`
+          const meta = [r.date || r.year_label || r.class_level || '', r.category || r.subject || ''].filter(Boolean).join(' · ');
+          return `<li data-id="${r.id}"><b>${esc(r.title || r.name || r.caption || r.text || r.book_title || '(no title)')}</b> <span class="badge ${pub ? 'pub-on' : 'pub-off'}">${pub ? 'Shown' : 'Hidden'}</span>`
           + (meta ? `<div class="admin-row-meta">${esc(meta)}</div>` : '')
           + `<div class="admin-actions"><button type="button" class="btn-small" data-edit="${r.id}">Edit</button>`
           + (table === 'facebook_media' ? '' : `<button type="button" class="btn-small" data-pub="${r.id}" data-pub-to="${pub ? 0 : 1}">${pub ? 'Hide' : 'Show'}</button>`)
@@ -259,13 +360,80 @@ document.querySelectorAll('div[data-table]').forEach((el) => {
   render();
 });
 
+// Alumni presets: "+ Add alumnus abroad" / "+ Add alumnus at prestigious
+// university" open the Alumni section and pre-set its Add form — abroad
+// ticks "Studying abroad?" to Yes and points at the Country box; the
+// prestigious preset points at the University box. Nothing is invented:
+// the admin still fills in the real country / university and saves.
+function applyAlumniPreset(kind) {
+  var sec = document.getElementById('sec-alumni');
+  if (!sec) return;
+  sec.open = true;
+  var form = sec.querySelector('form.crud-add');
+  if (!form) return;
+  var note = form.querySelector('.preset-note');
+  if (!note) { note = document.createElement('p'); note.className = 'confirm preset-note'; form.prepend(note); }
+  var sel = form.querySelector('select[name="studying_abroad"]');
+  var country = form.querySelector('input[name="country"]');
+  var uni = form.querySelector('input[name="prestigious_university"]');
+  if (kind === 'abroad') {
+    if (sel) sel.value = '1';
+    note.textContent = 'Adding an alumnus abroad: "Studying abroad?" is set to Yes. Fill in Country and University (if studying), then Add.';
+    if (country) country.focus();
+  } else {
+    note.textContent = 'Adding an alumnus at a prestigious university in Pakistan: fill in University (if studying) / Prestigious university in Pakistan, then Add.';
+    if (uni) uni.focus();
+  }
+  form.scrollIntoView({ block: 'start' });
+}
+document.querySelectorAll('[data-alumni-preset]').forEach(function (btn) {
+  btn.addEventListener('click', function () { setTimeout(function () { applyAlumniPreset(btn.dataset.alumniPreset); }, 60); });
+});
+// Only one section open at a time: opening a new one closes the rest,
+// so the dashboard never becomes a 20-section wall of text.
+function openOnly(sec) {
+  document.querySelectorAll('.admin-sec').forEach(function (s) { if (s !== sec) s.open = false; });
+  if (sec) sec.open = true;
+}
+document.querySelectorAll('details.admin-sec summary').forEach(function (sum) {
+  sum.addEventListener('click', function () {
+    var sec = sum.closest('.admin-sec');
+    if (sec && !sec.open) setTimeout(function () { openOnly(sec); }, 0);
+  });
+});
 // Restore after a save-reload: re-open the section the admin was working
 // in, show its saved message, and scroll back to it, so the result is
 // visible without scrolling down and re-opening the section. Jump-nav
 // links (#sec-...) also open their section when tapped.
 document.querySelectorAll('.admin-jump a').forEach(function (a) {
-  a.addEventListener('click', function () { var t2 = document.getElementById(a.getAttribute('href').slice(1)); if (t2 && t2.classList.contains('admin-sec')) t2.open = true; });
+  a.addEventListener('click', function () { var t2 = document.getElementById(a.getAttribute('href').slice(1)); if (t2 && t2.classList.contains('admin-sec')) openOnly(t2); });
 });
+document.querySelectorAll('[data-open-sec]').forEach(function (a) {
+  a.addEventListener('click', function () { var t2 = document.getElementById(a.dataset.openSec); if (t2 && t2.classList.contains('admin-sec')) openOnly(t2); });
+});
+// Global dashboard search: type a word, only matching sections (and
+// their group links) stay visible. Empty search shows everything again.
+var gSearch = document.getElementById('admin-global-search');
+if (gSearch) {
+  gSearch.addEventListener('input', function () {
+    var q = gSearch.value.trim().toLowerCase();
+    document.querySelectorAll('.admin-sec').forEach(function (sec) {
+      var txt = (sec.querySelector('summary')?.textContent || '').toLowerCase();
+      sec.style.display = (!q || txt.includes(q)) ? '' : 'none';
+    });
+    document.querySelectorAll('.admin-group').forEach(function (grp) {
+      var anyVisible = false;
+      grp.querySelectorAll('a').forEach(function (a) {
+        var show = !q || a.textContent.toLowerCase().includes(q);
+        a.style.display = show ? '' : 'none';
+        if (show) anyVisible = true;
+      });
+      grp.style.display = anyVisible ? '' : 'none';
+    });
+    var note = document.getElementById('admin-search-note');
+    if (note) note.textContent = q ? 'Showing sections matching "' + gSearch.value.trim() + '". Clear the search to see them all.' : 'Tip: tap a section name below to open it. Only one section opens at a time — the rest stay closed.';
+  });
+}
 try {
   var savedSec = sessionStorage.getItem('ips-admin-sec');
   var savedMsg = sessionStorage.getItem('ips-admin-msg');

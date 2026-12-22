@@ -2,8 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 const err = Astro.url.searchParams.get('error');
 ---
-<Layout title="Admin login">
-<section><div class="wrap"><p class="eyebrow">Admin</p><h2>Developer dashboard — login</h2>
+<Layout title="Admin login" signup={false}>
+<section><div class="wrap"><p class="eyebrow">Admin</p><h1>Developer dashboard — login</h1>
 <p>Enter the admin password set in Cloudflare (ADMIN_PASSWORD_HASH). It is never stored in the code.</p>
 {err && <p role="alert" style="color:#8a1f1f">{err}</p>}
 <form id="login-form"><label for="pw">Admin password</label><input id="pw" name="password" type="password" required autocomplete="current-password"><button class="btn navy" type="submit">Log in</button></form>

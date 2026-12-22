@@ -1,8 +1,11 @@
 ---
 import { getSettings, getEnv } from '../lib/db';
+import Signup from '../components/Signup.astro';
 const env = getEnv(Astro.locals);
 const s: any = await getSettings(env);
-const { title = 'Islamia Public School Kuro (Reg)', preloadSrcset = '', preloadSizes = '' } = Astro.props;
+const { title = 'Islamia Public School Kuro (Reg)', preloadSrcset = '', preloadSizes = '', signup = true } = Astro.props;
+const path = Astro.url.pathname;
+const cur = (href: string) => path === href || (href !== '/' && path.startsWith(href)) ? 'page' : undefined;
 ---
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,33 +15,33 @@ const { title = 'Islamia Public School Kuro (Reg)', preloadSrcset = '', preloadS
 <meta property="og:title" content={title}><meta property="og:type" content="website">
 <meta property="og:image" content="/images/logo.jpg">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="stylesheet" href="/assets/main.css">
+<link rel="stylesheet" href="/assets/main.css?v=10">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"School","name":"Islamia Public School Kuro (Reg)","address":{"@type":"PostalAddress","addressLocality":"Kuro","addressRegion":"Gilgit-Baltistan","addressCountry":"PK"},"sameAs":["https://www.facebook.com/ipskghancheGB"]}</script>
-</head><body>
+</head><body class={path === '/' ? 'home' : undefined}>
 <a class="skip" href="#main">Skip to main content</a>
-<div class="util"><div class="wrap"><span>Kuro, Tehsil Daghoni, District Ghanche, Gilgit-Baltistan</span><span><a href="https://www.facebook.com/ipskghancheGB">Facebook: Islamia Public School Kuro Ghanche</a> &nbsp;·&nbsp; <a href="/contact">Contact</a></span></div></div>
 <header class="site"><div class="nav">
 <a class="brand" href="/"><picture><source srcset="/images/logo-128.webp 128w, /images/logo.webp 256w" sizes="56px" type="image/webp"><img src="/images/logo-128.jpg" alt="Logo of Islamia Public School Kuro (Reg) — Education for Life" width="56" height="56" fetchpriority="high" decoding="async"></picture><span><b>Islamia Public School Kuro (Reg)</b><span>Education for Life · Nursery to Class 8</span></span></a>
 <button class="menu-btn" aria-expanded="false" aria-controls="main-nav">☰ Menu</button>
 <nav class="main" id="main-nav" aria-label="Main navigation"><ul>
-<li><a href="/">Home</a></li><li><a href="/about">About</a></li><li><a href="/academics">Academics</a></li><li><a href="/achievements">Achievements</a></li><li><a href="/alumni">Alumni</a></li><li><a href="/faculty">Faculty</a></li><li><a href="/news">News</a></li><li><a href="/gallery">Gallery</a></li><li><a href="/contact">Contact</a></li>
-</ul></nav></div></header>
+<li><a href="/" aria-current={cur('/')}>Home</a></li><li><a href="/about" aria-current={cur('/about')}>About us</a></li><li><a href="/academics" aria-current={cur('/academics')}>Classes</a></li><li><a href="/faculty" aria-current={cur('/faculty')}>Teachers</a></li><li><a href="/alumni" aria-current={cur('/alumni')}>Alumni</a></li><li><a href="/achievements" aria-current={cur('/achievements')}>Achievements</a></li><li><a href="/news" aria-current={cur('/news')}>News</a></li><li><a href="/gallery" aria-current={cur('/gallery')}>Gallery</a></li><li><a href="/contact" aria-current={cur('/contact')}>Contact us</a></li>
+</ul></nav><a class="btn header-cta" href="/admissions">Admissions</a></div></header>
 <main id="main"><slot /></main>
+{signup && <Signup />}
 <footer><div class="wrap"><div class="foot">
-<div><img src="/images/logo-128.webp" alt="School logo" width="64" height="64" loading="lazy" decoding="async">
-<h3>Islamia Public School Kuro (Reg)</h3><p>{s?.motto ?? 'EDUCATION FOR LIFE'}</p>
-<p class="small">Kuro, Tehsil Daghoni, District Ghanche, Gilgit-Baltistan, Pakistan.<br>Nursery to Class 8 · English first.</p></div>
-<nav aria-label="Footer"><h3>Pages</h3><p><a href="/">Home</a><br><a href="/about">About</a><br><a href="/academics">Academics</a><br><a href="/achievements">Achievements</a><br><a href="/alumni">Alumni</a><br><a href="/faculty">Faculty</a><br><a href="/news">News</a><br><a href="/gallery">Gallery</a><br><a href="/contact">Contact</a></p></nav>
-<div><h3>Contact</h3><p class="small">Email: <a href={`mailto:${s?.email ?? ''}`}>{s?.email ?? 'Email — to confirm'}</a> — TO CONFIRM<br>Phone: {s?.phone ?? 'TO CONFIRM'}<br><a href="https://www.facebook.com/ipskghancheGB">Facebook page</a><br><a href="https://maps.app.goo.gl/mgaitbarcbb7eced9">Google Maps link</a></p>
-<p class="small">Founding year, phone, email: TO CONFIRM.</p></div>
-</div><hr class="rule"><p class="small">© 2026 Islamia Public School Kuro (Reg). School logo and photos remain school property. Website code: MIT — see LICENSE.</p></div></footer>
+<div><h3>Islamia Public School Kuro</h3><ul><li><a href="/">Home</a></li><li><a href="/about">About us</a></li><li><a href="/academics">Classes</a></li><li><a href="/faculty">Teachers</a></li><li><a href="/contact">Contact us</a></li></ul></div>
+<div><h3>School life</h3><ul><li><a href="/achievements">Achievements</a></li><li><a href="/alumni">Alumni stories</a></li><li><a href="/abroad">Students abroad</a></li><li><a href="/news">News &amp; events</a></li><li><a href="/gallery">Gallery</a></li></ul></div>
+<div><h3>Admissions</h3><ul><li><a href="/admissions">Admissions</a></li><li><a href="/scholarships">Scholarships</a></li><li><a href="/books">Books &amp; syllabus</a></li><li><a href="/alumni/register">Alumni registration</a></li><li><a href="/history">History</a></li></ul></div>
+<div class="foot-contact"><h3>Islamia Public School Kuro</h3><p class="small">Kuro, Tehsil Daghoni, District Ghanche, Gilgit-Baltistan, Pakistan.<br>Nursery to Class 8 · English first.<br>Founded 1998.</p><p><a href={`mailto:${s?.email ?? 'aliasif.kurovi@gmail.com'}`}>{s?.email ?? 'aliasif.kurovi@gmail.com'}</a><br>{s?.phone ?? '0355-4123456'}</p><p><a href="https://www.facebook.com/ipskghancheGB">Facebook page</a><br><a href="https://maps.app.goo.gl/mgaitbarcbb7eced9">Google Maps link</a></p></div>
+</div>
+<div class="copybar"><p>© 2026 Islamia Public School Kuro (Reg) · Education for Life · Sample data — the school will confirm the real details before public launch.</p></div>
+</div></footer>
 <script src="/assets/main.js" defer></script>
 <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
-  <img id="lightbox-img" src="" alt="">
+  <img id="lightbox-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=" alt="">
   <div class="lb-bar"><p id="lightbox-cap"></p><button class="lb-close" id="lightbox-close" type="button">Close</button></div>
 </dialog>
 <dialog class="detail" id="detail-dialog" aria-label="Detail view">
-  <figure class="poster"><img id="detail-img" src="" alt=""><h3 id="detail-title"></h3></figure>
+  <figure class="poster"><img id="detail-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=" alt=""><h3 id="detail-title"></h3></figure>
   <div class="detail-body"><p class="meta" id="detail-meta"></p><p id="detail-body"></p></div>
   <button class="detail-close" id="detail-close" type="button">Close</button>
 </dialog>

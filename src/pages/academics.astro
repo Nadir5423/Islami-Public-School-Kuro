@@ -1,17 +1,56 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getEnv, getSettings } from '../lib/db';
-import { webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+import Banner from '../components/Banner.astro';
+import { getEnv, getSettings, getList, schema } from '../lib/db';
+import * as seed from '../lib/seed-data';
 const env = getEnv(Astro.locals);
 const s: any = await getSettings(env);
+const books: any[] = (await getList(env, schema.books, seed.BOOKS)).filter((x:any)=>x.published!==0);
+const bookGroups: Record<string, any[]> = {};
+for (const b of books) { const k = b.class_level || 'General'; (bookGroups[k] ??= []).push(b); }
+const bookLevels = Object.keys(bookGroups);
+const classes = [
+  { label: 'Nursery & K.G.', name: 'Nursery', text: s?.academics_nursery ?? 'Early learning — reading, counting, stories, songs and play. Children learn the alphabet, numbers to 20, colours and good manners.', link: '#nursery' },
+  { label: 'Primary · Classes 1–5', name: 'Primary', text: s?.academics_primary ?? 'Islamic ethics, Urdu reading, basic English, elementary mathematics, general science, storytelling, drawing and sports.', link: '#primary' },
+  { label: 'Middle · Classes 6–8', name: 'Middle', text: s?.academics_middle ?? 'General sciences, social studies, hands-on computer IT, speech and debates, mathematics, English grammar and community events.', link: '#middle' },
+  { label: 'Language', name: 'English', text: 'English first, from Nursery to Class 8 — reading, grammar, speech and debate, with Urdu alongside.', link: '#books' },
+  { label: 'Numbers', name: 'Mathematics', text: 'Counting and numbers in Nursery, elementary mathematics in Primary, and mathematics in the Middle classes.', link: '#books' },
+  { label: 'Discovery', name: 'Science', text: 'General science and simple experiments in Primary, and general sciences with hands-on computer IT in Middle.', link: '#books' },
+];
 ---
-<Layout title="Academics">
-<section><div class="wrap"><p class="eyebrow">Academics</p><h1 class="page-title">Learning at IPS Kuro</h1>
-<p class="lead">{s?.academics_intro ?? 'Nursery to Class 8, English first. Classes are taught in Nursery / K.G., Primary and Middle sections.'}</p>
-<figure class="banner"><picture><source srcset={webpSrcset('/images/computer-lab.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/computer-lab-640.jpg" srcset={jpgSrcset('/images/computer-lab.jpg')} sizes={SIZES.banner} alt="Computer laboratory at Islamia Public School Kuro" width="900" height="720" loading="lazy" decoding="async"></picture><figcaption>Hands-on computer IT in the school computer laboratory.</figcaption></figure>
-<h3>Nursery &amp; K.G.</h3><p>{s?.academics_nursery ?? 'Early learning — reading, counting, stories and play. Exact class list and timetable: TO CONFIRM with the school.'}</p>
-<h3>Primary</h3><p>{s?.academics_primary ?? 'Islamic ethics, Urdu reading, basic English, elementary mathematics, general science, storytelling and arts.'}</p>
-<h3>Middle (Classes 6–8)</h3><p>{s?.academics_middle ?? 'General sciences, social studies, hands-on computer IT, speech and debates, mathematics, and community events.'}</p>
-<p class="confirm">Fees, timetable and affiliation: TO CONFIRM.</p>
-<p>Our teachers — <a href="/faculty">meet the faculty →</a></p></div></section>
+<Layout title="Classes">
+<Banner title="Classes" photo="/images/classroom-hero.webp" photoAlt="Children drawing in a classroom" overlap="/images/classroom.webp" overlapAlt="A classroom at Islamia Public School Kuro" />
+
+<section><div class="wrap">
+<p class="lead">{s?.academics_intro ?? 'Nursery to Class 8, English first. Classes are taught in Nursery / K.G., Primary and Middle sections, with small classes and a teacher who knows every child by name.'}</p>
+{classes.map((c:any, i:number)=>(<div class="class-row" id={['nursery','primary','middle'][i] ?? undefined}>
+<div><p class="class-label">{c.label}</p><h2>{c.name}</h2></div>
+<div><p>{c.text}</p><p><a class="btn" href={c.link}>Learn more ›</a></p></div>
+</div>))}
+</div></section>
+
+<section class="section-alt"><div class="wrap"><div class="split">
+<div>
+<p class="eyebrow">Learning</p><h2>How children learn</h2>
+<p><b>Small classes, teachers who know every child by name, and learning by doing.</b></p>
+<p>Nursery children learn through stories, songs and play. Primary children read, count and explore science. Middle children debate, speak in public and use the computer laboratory.</p>
+<p><a class="btn" href="/faculty">Our teachers ›</a></p>
+</div>
+<div>
+<p class="eyebrow">Facilities</p><h2>Facilities at the school</h2>
+<ul>
+<li><b>Computer laboratory</b> — hands-on computer IT. “Creative starts from here — Big Dreams, Small Lab!”</li>
+<li><b>Classrooms</b> — Nursery to Class 8.</li>
+<li><b>School ground and courtyard</b> — morning assembly, functions and prize ceremonies.</li>
+<li><b>Assembly area</b> — daily morning assembly.</li>
+</ul>
+</div>
+</div></div></section>
+
+<section id="books"><div class="wrap">
+<p class="eyebrow">Books &amp; syllabus</p><h2>Books &amp; syllabus</h2>
+<p class="lead">The books the school follows, by class — so parents can buy them directly, without needing to contact the school.</p>
+{books.length === 0 ? <p>No books listed yet.</p> : bookLevels.map((lv:string)=>(<div><h3>{lv}</h3><table><thead><tr><th>Subject</th><th>Book</th><th>Author / publisher</th><th>Price</th></tr></thead><tbody>{bookGroups[lv].map((b:any)=>(<tr><td>{b.subject ?? '—'}</td><td>{b.book_title}</td><td>{b.author_publisher ?? '—'}</td><td>{b.price ?? '—'}</td></tr>))}</tbody></table></div>))}
+<p>Fees (sample): Nursery–K.G. PKR 1,500/month, Primary PKR 2,000/month, Middle PKR 2,500/month. No admission fee. Timetable and affiliation details on the Admissions page.</p>
+<p><a class="btn" href="/books">All books &amp; syllabus ›</a> &nbsp; <a class="btn-gold" href="/faculty">Our teachers ›</a></p></div></section>
 </Layout>

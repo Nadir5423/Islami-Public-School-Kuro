@@ -3,14 +3,14 @@ import { getDb, getEnv, schema, eq } from '../../../lib/db';
 import { getSessionCookie, verifySession } from '../../../lib/auth';
 // POST { table, action: create|update|delete, id?, fields: {...} }
 // Tables: announcements, events, achievements, alumni, founders, gallery_items, history_entries, enquiries(status only), settings, principal, history_meta
-const TABLES: Record<string, any> = { announcements: schema.announcements, events: schema.events, achievements: schema.achievements, alumni: schema.alumni, founders: schema.founders, faculty: schema.faculty, gallery_items: schema.galleryItems, history_entries: schema.historyEntries, facebook_media: schema.facebookMedia, enquiries: schema.enquiries, settings: schema.settings, principal: schema.principal, history_meta: schema.historyMeta };
+const TABLES: Record<string, any> = { announcements: schema.announcements, events: schema.events, achievements: schema.achievements, alumni: schema.alumni, founders: schema.founders, faculty: schema.faculty, gallery_items: schema.galleryItems, history_entries: schema.historyEntries, facebook_media: schema.facebookMedia, enquiries: schema.enquiries, settings: schema.settings, principal: schema.principal, history_meta: schema.historyMeta, books: schema.books };
 const TEXT_FIELDS: Record<string, string[]> = {
   announcements: ['title','summary','date','category','photo_key'], events: ['title','summary','date','category','photo_key'],
-  achievements: ['title','summary','date','category','photo_key'], alumni: ['name','detail','story','photo_key'],
+  achievements: ['title','summary','date','category','photo_key','achiever_name','detail'], alumni: ['name','detail','story','photo_key','country','studying_abroad','prestigious_university'], books: ['class_level','subject','book_title','author_publisher','price'],
   founders: ['name','role','story','photo_key'], faculty: ['name','role','subject','qualification','experience_years','bio','contribution','photo_key','category','years_of_service'],
   gallery_items: ['file_name','webp_name','photo_key','alt_text','caption'],
   history_entries: ['year_label','text'], facebook_media: ['kind','title','duration','views','url'], enquiries: ['status'],
-  settings: ['school_name','short_name','motto','location','classes','email','phone','founding_year','facebook_url','vision_text','mission_text','academics_intro','academics_nursery','academics_primary','academics_middle'],
+  settings: ['school_name','short_name','motto','location','classes','email','phone','founding_year','facebook_url','vision_text','mission_text','academics_intro','academics_nursery','academics_primary','academics_middle','students_total','students_boys','students_girls','students_total_ever','principal_since','smc_text','scholarship_text'],
   principal: ['name','title','message','photo_key'], history_meta: ['summary','full_text'],
 };
 function clean(table: string, fields: any) {
@@ -34,6 +34,12 @@ function clean(table: string, fields: any) {
   }
   // Enquiry status is a fixed list — anything else is ignored, never stored.
   if (table === 'enquiries' && out.status !== undefined && !['new','read','replied'].includes(out.status)) delete out.status;
+  // Achievements are for current students only (the alumni split was
+  // removed 20 Dec 2026 — it duplicated the alumni success stories).
+  // Any old 'alumni' value sent in is dropped, never stored.
+  if (table === 'achievements' && out.type !== undefined) delete out.type;
+  // Studying-abroad is a 0/1 flag, set by the admin only when confirmed.
+  if (table === 'alumni' && out.studying_abroad !== undefined) out.studying_abroad = Number(out.studying_abroad) === 1 ? 1 : 0;
   return out;
 }
 export const POST: APIRoute = async ({ request, locals }) => {

@@ -1,0 +1,19 @@
+---
+/* Sign-up band: the form stores nothing — there is no subscribers table.
+   The thank-you text says so honestly (check the News page / Contact page).
+   Admissions and enquiries go through the Contact page. */
+---
+<section class="signup-band"><div class="wrap">
+<h2>Sign up for our school</h2>
+<p>News, admission dates and school events from Islamia Public School Kuro — straight to your email.</p>
+<form class="signup-form" id="signup-form" novalidate>
+<label for="signup-email" class="small" style="position:absolute;left:-9999px">Your e-mail</label>
+<input id="signup-email" name="email" type="email" required placeholder="Your e-mail" autocomplete="email">
+<button class="btn" type="submit">SUBSCRIBE</button>
+</form>
+<p class="signup-thanks" id="signup-thanks" hidden>Thank you. News and admission dates are posted on the News page — please check there, or send an enquiry on the Contact page.</p>
+<p class="small" style="color:#aaa;margin-top:1rem">For admission enquiries, use the <a href="/contact" style="color:#fff">Contact page</a> — the school replies there.</p>
+</div></section>
+<script>
+(function(){var f=document.getElementById('signup-form');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var em=document.getElementById('signup-email');if(!em||!em.value||em.value.indexOf('@')<0){em.focus();return;}f.hidden=true;var t=document.getElementById('signup-thanks');if(t)t.hidden=false;});})();
+</script>

@@ -1,15 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Banner from '../components/Banner.astro';
 import { getEnv, getHistory } from '../lib/db';
-import { webpSrcset, jpgSrcset, SIZES } from '../lib/media';
 const env = getEnv(Astro.locals);
 const hist: any = await getHistory(env);
 ---
 <Layout title="History">
-<section><div class="wrap"><p class="eyebrow">History blog</p><h1 class="page-title">History of Islamia Public School Kuro</h1>
+<Banner title="History" photo="/images/assembly-hero.webp" photoAlt="History — Islamia Public School Kuro" overlap="/images/assembly.webp" overlapAlt="History — Islamia Public School Kuro" />
+<section><div class="wrap">
 <p class="lead">{hist.summary}</p>
-<figure class="banner"><picture><source srcset={webpSrcset('/images/ground.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/ground-640.jpg" srcset={jpgSrcset('/images/ground.jpg')} sizes={SIZES.banner} alt="School ground at Islamia Public School Kuro" width="960" height="768" loading="lazy" decoding="async"></picture><figcaption>The school ground at Islamia Public School Kuro.</figcaption></figure>
 <p>{hist.full}</p>
 <h3>Timeline</h3><ul class="timeline">{hist.timeline.map((t:any)=>(<li><b>{t.year_label ?? t.year}</b> — {t.text}</li>))}</ul>
-<p class="confirm">Former name: TO CONFIRM.</p></div></section>
+<p class="confirm">Formerly Tameer-e-Millat Public School Kuro (1998–2010).</p></div></section>
 </Layout>

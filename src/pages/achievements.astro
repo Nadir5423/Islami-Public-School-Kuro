@@ -1,10 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Banner from '../components/Banner.astro';
 import { getEnv, getList, schema } from '../lib/db';
-import { photoSrc, webpSrcset, jpgSrcset, SIZES } from '../lib/media';
+import { photoSrc } from '../lib/media';
 import * as seed from '../lib/seed-data';
 const env = getEnv(Astro.locals);
 const items: any[] = (await getList(env, schema.achievements, seed.ACHIEVEMENTS)).filter((x:any)=>x.published!==0);
+const alum: any[] = (await getList(env, schema.alumni, seed.ALUMNI)).filter((x:any)=>x.published!==0);
+const confirmed = (v: any) => v !== undefined && v !== null && String(v).trim() !== '' && String(v).trim() !== 'Coming soon';
+// Achievements of ALL alumni: abroad, at prestigious universities, and
+// job holders / in professions. Every alumnus listed here has a recorded
+// achievement in their detail — nobody is listed on a guess.
+const alumAbroad: any[] = alum.filter((a:any)=>Number(a.studying_abroad) === 1);
+const alumPrestigious: any[] = alum.filter((a:any)=>confirmed(a.prestigious_university) && Number(a.studying_abroad) !== 1);
+const alumJobs: any[] = alum.filter((a:any)=>Number(a.studying_abroad) !== 1 && !confirmed(a.prestigious_university));
+const initials = (n: string) => (n || 'IPS').split(/\s+/).filter((w: string) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w: string) => w[0].toUpperCase()).join('') || 'IPS';
 // Relevant poster for each item: an item's own uploaded photo wins; otherwise
 // pick the campus photo that matches the event — ceremony/prize/result cards
 // use the assembly (crowd/stage) photo, quiz/academic cards use the classroom,
@@ -18,22 +28,43 @@ const posterFor = (cat: any, title?: any) => {
   return '/images/assembly.webp';
 };
 const itemPhoto = (it: any) => photoSrc(it?.photo_key) || posterFor(it?.category, it?.title);
-// Group by event category — achievements are shown by the event they belong to.
-const groups: Record<string, any[]> = {};
-for (const it of items) { const k = it.category || 'School event'; (groups[k] ??= []).push(it); }
-const groupNames = Object.keys(groups).sort();
+// Achievements are for current students only — the alumni split was
+// removed 20 Dec 2026: it duplicated the alumni success stories.
+// Any old achievement still marked 'alumni' is not shown here.
+const student: any[] = items.filter((i:any)=>(i.type ?? 'student') === 'student');
+const groupBy = (list: any[]) => { const g: Record<string, any[]> = {}; for (const it of list) { const k = it.category || 'School event'; (g[k] ??= []).push(it); } return Object.keys(g).sort().map((k:string)=>({ name: k, items: g[k] })); };
+const studentGroups = groupBy(student);
 ---
 <Layout title="Achievements">
-<section><div class="wrap"><p class="eyebrow">Achievements</p><h1 class="page-title">Achievements</h1>
-<figure class="banner"><picture><source srcset={webpSrcset('/images/assembly.webp')} sizes={SIZES.banner} type="image/webp"><img src="/images/assembly-640.jpg" srcset={jpgSrcset('/images/assembly.jpg')} sizes={SIZES.banner} alt="Morning assembly at Islamia Public School Kuro" width="896" height="717" loading="lazy" decoding="async"></picture><figcaption>Morning assembly at Islamia Public School Kuro.</figcaption></figure>
-<p class="lead">What our students have achieved — grouped by event, with a picture and the full detail. Tap any card to open its poster view.</p>
+<Banner title="Achievements" photo="/images/assembly-hero.webp" photoAlt="Achievements — Islamia Public School Kuro" overlap="/images/assembly.webp" overlapAlt="Achievements — Islamia Public School Kuro" />
+<section><div class="wrap">
+<p class="lead">What our students have achieved — grouped by event, with a picture and the full detail. Alumni achievements are shown with the <a href="/alumni">alumni stories →</a>.</p>
 <p class="confirm">Photos from the Annual Function &amp; Prize Distribution Ceremony, 6 Dec 2026: the school's official Facebook post has 20 photos of the stage, trophies and prize winners. <a href="https://www.facebook.com/ipskghancheGB/posts/pfbid02e1XybeePT5zT7DgKDHhmXeZtqbBNJHSRgGhbvBUfDBCUzbEducmUVHF2FRc11frfl" target="_blank" rel="noopener">See the 20 photos on Facebook →</a></p>
-{groupNames.map((g:string)=>(
-<div><h3>{g}</h3><div class="grid g3">
-{groups[g].map((i:any)=>(<article class="card" tabindex="0" data-detail data-detail-img={itemPhoto(i)} data-detail-title={i.title} data-detail-meta={`${i.date ?? ''} · ${i.category ?? ''}`} data-detail-body={i.summary ?? ''}><img src={itemPhoto(i)} srcset={webpSrcset(itemPhoto(i)) || undefined} sizes={SIZES.card} width="640" height="512" alt="" loading="lazy" decoding="async"><div class="pad">{i.date && <span class="tag">{i.date}</span>} {i.category && <span class="tag">{i.category}</span>}<h3>{i.title || i.name}</h3><p>{i.summary || i.story || ''}</p><p class="small">Tap the card for the full detail →</p></div></article>))}
+</div></section>
+
+<section><div class="wrap"><p class="eyebrow">Achievements — our students</p><h2>Achievements of our students</h2>
+{student.length === 0 ? <p>No student achievements published yet.</p> : studentGroups.map((g:any)=>(
+<div><h3>{g.name}</h3><div class="grid g4">
+{g.items.map((i:any)=>{ const src = photoSrc(i.photo_key); return (<article class="card person-card" id={`ach-${i.id}`} tabindex="0" data-detail data-readmore-card data-detail-img={itemPhoto(i)} data-detail-title={i.title} data-detail-meta={`${i.achiever_name ? i.achiever_name + ' · ' : ''}${i.date ?? ''} · ${i.category ?? ''}`} data-detail-body={i.detail || i.summary || ''}><div class="pad person-mini"><div class="portrait">{src ? <img src={src} alt={`Photo of ${i.achiever_name || 'the achiever'}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(i.achiever_name || i.title)}</span>}</div>{i.achiever_name ? <h3>{i.achiever_name}</h3> : null}<p><b>{i.title || i.name}</b></p><p class="clamp-2">{i.summary || i.story || ''}</p><p><button type="button" class="link-cancel readmore" data-readmore aria-expanded="false">Read more</button></p></div></article>); })}
 </div></div>
 ))}
-{items.length === 0 && <p>No achievements published yet.</p>}
-<p class="confirm">Achievements: TO CONFIRM with the school.</p>
+</div></section>
+
+<section class="section-alt"><div class="wrap"><p class="eyebrow">Achievements — our alumni</p><h2>Achievements of our alumni</h2>
+<p class="lead">Former students of IPS Kuro — whether they are studying abroad, at prestigious universities, or working in a job or profession. </p>
+{alum.length === 0 ? <div class="grid g4 grid-center"><article class="card person-card"><div class="pad person-mini"><div class="portrait"><span class="mono" aria-hidden="true">IPS</span></div><h3>Coming soon</h3><p>Alumni achievements will be listed here — More names will be added here as the school confirms them.</p></div></article></div> : (
+<div>
+{alumAbroad.length > 0 && <div><h3>Studying abroad</h3><div class="grid g4">
+{alumAbroad.map((a:any)=>{ const src = photoSrc(a.photo_key ?? a.photo); return (<article class="card person-card" tabindex="0" data-detail data-detail-img={src} data-detail-title={a.name} data-detail-meta={`${a.country ?? ''}${confirmed(a.prestigious_university) ? ` · ${a.prestigious_university}` : ''} · ${a.detail ?? ''}`} data-detail-body={a.story ?? ''}><div class="pad person-mini"><div class="portrait">{src ? <img src={src} alt={`Photo of ${a.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(a.name)}</span>}</div><h3>{a.name}</h3>{a.detail ? <p><b>{a.detail}</b></p> : null}{a.country ? <p>{a.country}</p> : null}{confirmed(a.prestigious_university) ? <p>{a.prestigious_university}</p> : null}</div></article>); })}
+</div></div>}
+{alumPrestigious.length > 0 && <div><h3>At prestigious universities in Pakistan</h3><div class="grid g4">
+{alumPrestigious.map((a:any)=>{ const src = photoSrc(a.photo_key ?? a.photo); return (<article class="card person-card" tabindex="0" data-detail data-detail-img={src} data-detail-title={a.name} data-detail-meta={`${a.prestigious_university ?? ''} · ${a.detail ?? ''}`} data-detail-body={a.story ?? ''}><div class="pad person-mini"><div class="portrait">{src ? <img src={src} alt={`Photo of ${a.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(a.name)}</span>}</div><h3>{a.name}</h3><p><b>{a.prestigious_university}</b></p>{a.detail ? <p>{a.detail}</p> : null}</div></article>); })}
+</div></div>}
+{alumJobs.length > 0 && <div><h3>In jobs and professions</h3><div class="grid g4">
+{alumJobs.map((a:any)=>{ const src = photoSrc(a.photo_key ?? a.photo); return (<article class="card person-card" tabindex="0" data-detail data-detail-img={src} data-detail-title={a.name} data-detail-meta={a.detail ?? ''} data-detail-body={a.story ?? ''}><div class="pad person-mini"><div class="portrait">{src ? <img src={src} alt={`Photo of ${a.name}`} loading="lazy" decoding="async" width="640" height="800"> : <span class="mono" aria-hidden="true">{initials(a.name)}</span>}</div><h3>{a.name}</h3>{a.detail ? <p><b>{a.detail}</b></p> : null}</div></article>); })}
+</div></div>}
+</div>
+)}
+<p><a href="/alumni">All alumni stories →</a> &nbsp; <a href="/abroad">Our students abroad →</a></p>
 </div></section>
 </Layout>
